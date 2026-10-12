@@ -86,12 +86,12 @@ public final class MissionService {
         return true;
     }
 
-    /** Expires ACTIVE missions whose deadline has passed; READY missions never expire. */
+    /** Expires active missions (ACTIVE or READY_TO_TURN_IN) whose deadline has passed. */
     public List<MissionInstance> expireDue(PlayerMissionState s, long gameTime, long epochMillis) {
         List<MissionInstance> due = new ArrayList<>();
         for (MissionInstance m : s.active()) {
             Long d = m.getDeadlineGameTime();
-            if (m.getStatus() == MissionStatus.ACTIVE && d != null && gameTime >= d) due.add(m);
+            if (d != null && gameTime >= d) due.add(m);
         }
         for (MissionInstance m : due) close(s, m, MissionStatus.EXPIRED, m.getDeadlineGameTime(), epochMillis);
         return due;

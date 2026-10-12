@@ -184,12 +184,16 @@ class MissionServiceTest {
         assertEquals(1, s.active().size());
     }
 
-    @Test void readyMissionDoesNotExpire() {
+    @Test void readyMissionPastDeadlineExpires() {
         PlayerMissionState s = new PlayerMissionState();
         MissionInstance m = svc.accept(s, offer(ObjectiveKind.KILL_ENTITY, "minecraft:zombie", 10, Tier.COMMON, 100, Rank.NOVICE), BOARD, 0L);
         svc.addProgress(s, m.getId(), 10);
-        assertTrue(svc.expireDue(s, 10_000L, 1L).isEmpty());
         assertEquals(MissionStatus.READY_TO_TURN_IN, m.getStatus());
+        assertEquals(List.of(m), svc.expireDue(s, 10_000L, 1L));
+        assertEquals(MissionStatus.EXPIRED, m.getStatus());
+        assertEquals(100L, m.getClosedAtGameTime());
+        assertTrue(s.active().isEmpty());
+        assertSame(m, s.history().peekFirst());
     }
 
     @Test void cancelFromActiveOrReady() {
