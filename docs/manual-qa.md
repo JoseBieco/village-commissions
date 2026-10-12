@@ -14,3 +14,9 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] O bloco pode ser colocado e quebrado (provisório, sem interação até a Tarefa 8).
 - [ ] `config/vpmissions-client.toml` é gerado com os padrões: hudEnabled=true, hudAnchor=TOP_RIGHT, hudOffsetX/Y=0, hudCompact=false, hudMaxLines=5, hudShowTitle=true.
 - [ ] `saves/<mundo>/serverconfig/vpmissions-server.toml` é gerado com os padrões (boardOfferCount=4, offerRefreshDays=2, xpMultiplier=1.0, maxHistory=200, ignorePlayerPlaced=true, enableBossMissions=true, bossParticipationRadius=128).
+
+## Tarefa 7 — Carregador de modelos e dados anexados
+
+- [ ] Com uma missão ativa (via `ServerMissions`; comando `/vpmissions give` chega na Tarefa 15), entrar no End, derrotar/pular e voltar pelo portal de saída → as missões ativas, o histórico e o rank continuam lá. (O caminho de código `respawn(..., true, CHANGED_DIMENSION)` já é coberto pelo GameTest `state_survives_death`.)
+- [ ] Sair e entrar de novo no mundo → as missões ativas continuam lá (persistência em disco da capability do jogador).
+- [ ] `/reload` com um modelo inválido num datapack → log `WARN` "Ignoring mission template <id> from <arquivo> ...: <motivo>" e os demais modelos continuam carregados.

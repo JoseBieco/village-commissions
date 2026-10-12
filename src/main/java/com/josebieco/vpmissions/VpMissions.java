@@ -2,6 +2,9 @@ package com.josebieco.vpmissions;
 
 import com.josebieco.vpmissions.mc.config.VpmClientConfig;
 import com.josebieco.vpmissions.mc.config.VpmServerConfig;
+import com.josebieco.vpmissions.mc.data.Attachments;
+import com.josebieco.vpmissions.mc.data.MissionTemplateLoader;
+import com.josebieco.vpmissions.mc.gametest.VpmGameTests;
 import com.josebieco.vpmissions.mc.registry.VpmBlockEntities;
 import com.josebieco.vpmissions.mc.registry.VpmBlocks;
 import com.josebieco.vpmissions.mc.registry.VpmItems;
@@ -23,6 +26,9 @@ public final class VpMissions {
         VpmItems.ITEMS.register(modBus);
         VpmBlockEntities.BLOCK_ENTITIES.register(modBus);
         VpmItems.registerCreativeTabListener();
+        VpmGameTests.TEST_FUNCTIONS.register(modBus);
+        MissionTemplateLoader.register();
+        Attachments.register();
 
         context.registerConfig(ModConfig.Type.SERVER, VpmServerConfig.SPEC);
         context.registerConfig(ModConfig.Type.CLIENT, VpmClientConfig.SPEC);

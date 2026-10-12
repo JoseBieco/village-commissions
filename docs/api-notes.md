@@ -136,6 +136,7 @@ Fontes: `net/minecraftforge/event/AttachCapabilitiesEvent.java`, `common/capabil
 - **Morte / volta do End**: `PlayerList.respawn` remove o jogador antigo (`removePlayerImmediately` → `remove()` → `invalidateCaps()`) **antes** de `restoreFrom` → `ForgeEventFactory.onPlayerClone`. Portanto no `PlayerEvent.Clone` é obrigatório `original.reviveCaps()` … copiar … `original.invalidateCaps()`. `Clone` é record: `getEntity()`, `getOriginal()`, `isWasDeath()` (false = volta do End).
 - **Chunk: NÃO usar capability de chunk.** Em 66.0.9 `LevelChunk.writeCapsToNBT/readCapsFromNBT` não são chamados por ninguém (`SerializableChunkData` não tem patch do Forge) e `ChunkDataEvent.Load` nunca é disparado (só `Save`, em `ChunkMap.java:771`). Dados de chunk anexados **não persistem**. Substituto verificado: `SavedData` por dimensão, chaveado por `ChunkPos`/`BlockPos.asLong()`. **[runtime ✔]** — arquivo gerado em `<world>/dimensions/minecraft/overworld/data/vpmissions/placed_blocks.dat`.
 - `SavedDataType` aceita `dataFixType = null` (o próprio Forge faz isso em `LevelCapabilityData`). Acesso: `serverLevel.getDataStorage().computeIfAbsent(TYPE)`; dados globais: `server.getDataStorage()` (ou o overworld). Chamar `setDirty()` após mudar.
+- **[runtime ✔ Tarefa 7]** `@AutoRegisterCapability` funciona direto numa **classe** final (não precisa de interface). Só `ServerPlayer` recebe a cap de missões (filtrar `instanceof ServerPlayer` no `AttachCapabilitiesEvent.Entities`); `Villager` fica em `net.minecraft.world.entity.npc.villager.Villager` e o tipo é `EntityTypes.VILLAGER` (classe `EntityTypes`, **não** `EntityType`). `CompoundTag.getString(k)` retorna `Optional<String>`; `getLongOr(k, def)`. JSON de string: `net.minecraft.util.StrictJsonParser.parse(String|Reader)` (lança `JsonSyntaxException`). `Resource.sourcePackId()` dá o pack de origem para logs.
 
 ```java
 @AutoRegisterCapability
@@ -521,6 +522,7 @@ Fontes: `net/minecraftforge/gametest/{GameTest,GameTestNamespace,GameTestPrefix,
    ```
 4. Rodar: `./gradlew runGameTestServer` → roda **todos** os `test_instance` carregados e encerra; sucesso = `All N required tests passed :)` e `BUILD SUCCESSFUL` (exit 0). Filtro: argumento `--tests vpmissions:*` (`GameTestMainUtil`; pode ser passado via `args` no run `gameTestServer` do `build.gradle`). Mundo do teste: `run/gametestserver/gametestworld`. O EULA é aceito automaticamente.
 - `GameTestHelper`: `getLevel()`, `absolutePos(rel)`, `makeMockServerPlayerInLevel()`, `makeMockPlayer(GameType)`, `succeed()`, `succeedWhen(Runnable)`, `succeedOnTickWhen(tick, Runnable)`, `runAfterDelay(ticks, Runnable)`, `fail(String|Component)`, `assertTrue` etc. Extensões Forge em `IForgeGameTestHelper`.
+- **Morte/volta do End em GameTest [runtime ✔ Tarefa 7]:** `makeMockServerPlayerInLevel()` (marcado `@Deprecated(forRemoval = true)` em 26.3, mas é o único mock que entra na `PlayerList`; use `@SuppressWarnings("removal")`) + `player.kill(level)` + `server.getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED)` executa o caminho real de morte (`Clone` com `isWasDeath=true`); `respawn(player, true, Entity.RemovalReason.CHANGED_DIMENSION)` é exatamente o que `ServerGamePacketListenerImpl` faz ao sair do End (`isWasDeath=false`). Ambos retornam um **novo** `ServerPlayer`. Limpeza: `getPlayerList().remove(novo)`.
 
 ```java
 public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
@@ -535,7 +537,7 @@ public static void smoke(GameTestHelper helper) {
 ```
 Saída real sem filtro: `2 tests are now running…`, `SMOKE: pool injection ok 87 -> 90; gameTime=11521`, `All 2 required tests passed :)`, `BUILD SUCCESSFUL in 53s` (o 2º teste não é deste mod; origem não investigada — sem o smoke test, o run executa só ele: `All 1 required tests passed :)`, exit 0).
 
-Filtro por namespace (testado): no `build.gradle`, `register('gameTestServer') { args '--tests', 'vpmissions:*' }` → `1 tests are now running…`, `All 1 required tests passed :)`. **Atenção:** se nenhum teste casar, o servidor loga `Test selection matcher (vpmissions:*) found no tests` e a task **falha (exit 1)**. Por isso o filtro **não** está no `build.gradle` ainda; adicione-o na mesma tarefa que criar o primeiro `test_instance` do mod.
+Filtro por namespace (testado): no `build.gradle`, `register('gameTestServer') { args '--tests', 'vpmissions:*' }` → `1 tests are now running…`, `All 1 required tests passed :)`. **Atenção:** se nenhum teste casar, o servidor loga `Test selection matcher (vpmissions:*) found no tests` e a task **falha (exit 1)**. O filtro foi adicionado ao `build.gradle` na Tarefa 7, junto com os primeiros `test_instance` do mod.
 
 ## 15. Injeção nas pools de jigsaw das vilas — DECISÃO **[runtime ✔]**
 

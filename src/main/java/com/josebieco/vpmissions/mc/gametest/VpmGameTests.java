@@ -1,0 +1,183 @@
+package com.josebieco.vpmissions.mc.gametest;
+
+import com.josebieco.vpmissions.VpMissions;
+import com.josebieco.vpmissions.core.model.Issuer;
+import com.josebieco.vpmissions.core.model.IssuerType;
+import com.josebieco.vpmissions.core.model.MissionInstance;
+import com.josebieco.vpmissions.core.model.MissionOffer;
+import com.josebieco.vpmissions.core.model.ObjectiveKind;
+import com.josebieco.vpmissions.core.model.ObjectiveSpec;
+import com.josebieco.vpmissions.core.model.Rank;
+import com.josebieco.vpmissions.core.model.RewardSpec;
+import com.josebieco.vpmissions.core.model.Tier;
+import com.josebieco.vpmissions.core.state.PlayerMissionState;
+import com.josebieco.vpmissions.core.template.MissionTemplate;
+import com.josebieco.vpmissions.mc.data.Attachments;
+import com.josebieco.vpmissions.mc.data.MissionTemplateLoader;
+import com.josebieco.vpmissions.mc.data.PlacedBlocksAttachment;
+import com.josebieco.vpmissions.mc.data.PlayerMissionAttachment;
+import com.josebieco.vpmissions.mc.data.VillagerOffersAttachment;
+import com.josebieco.vpmissions.mc.service.ServerMissions;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+
+/**
+ * GameTests, registered the vanilla way (ruling R9): each function here has a matching
+ * {@code data/vpmissions/test_instance/<name>.json} using the {@code vpmissions:empty3x3x3} structure.
+ */
+public final class VpmGameTests {
+    public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, VpMissions.MODID);
+
+    public static final RegistryObject<Consumer<GameTestHelper>> TEMPLATES_LOADED =
+            TEST_FUNCTIONS.register("templates_loaded", () -> VpmGameTests::templatesLoaded);
+    public static final RegistryObject<Consumer<GameTestHelper>> STATE_SURVIVES_DEATH =
+            TEST_FUNCTIONS.register("state_survives_death", () -> VpmGameTests::stateSurvivesDeath);
+    public static final RegistryObject<Consumer<GameTestHelper>> UNREADABLE_STATE_PRESERVED =
+            TEST_FUNCTIONS.register("unreadable_state_preserved", () -> VpmGameTests::unreadableStatePreserved);
+    public static final RegistryObject<Consumer<GameTestHelper>> VILLAGER_OFFERS_ROUND_TRIP =
+            TEST_FUNCTIONS.register("villager_offers_round_trip", () -> VpmGameTests::villagerOffersRoundTrip);
+    public static final RegistryObject<Consumer<GameTestHelper>> PLACED_BLOCKS_ROUND_TRIP =
+            TEST_FUNCTIONS.register("placed_blocks_round_trip", () -> VpmGameTests::placedBlocksRoundTrip);
+
+    private VpmGameTests() {}
+
+    /** The example template shipped in data/vpmissions/vpmissions/missions is loaded and indexed by "<ns>:<path>". */
+    public static void templatesLoaded(GameTestHelper h) {
+        Optional<MissionTemplate> t = MissionTemplateLoader.current().get("vpmissions:test_mine_iron");
+        h.assertTrue(t.isPresent(), "template vpmissions:test_mine_iron not loaded");
+        h.assertValueEqual(t.get().kind(), ObjectiveKind.MINE_BLOCK, "kind");
+        h.assertValueEqual(t.get().target(), "#minecraft:iron_ores", "target");
+        h.assertValueEqual(t.get().tier(), Tier.COMMON, "tier");
+        h.succeed();
+    }
+
+    /**
+     * Gives a mission through ServerMissions, kills the mock player and respawns it through the real
+     * {@link PlayerList#respawn} death path (fires PlayerEvent.Clone with wasDeath=true), then runs the
+     * End-return path (keepAllPlayerData=true, wasDeath=false). The mission must survive both.
+     */
+    @SuppressWarnings("removal") // makeMockServerPlayerInLevel is the only in-level (PlayerList) mock player in 26.3
+    public static void stateSurvivesDeath(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        PlayerList players = level.getServer().getPlayerList();
+        ServerPlayer player = h.makeMockServerPlayerInLevel();
+
+        MissionOffer offer = sampleOffer();
+        Issuer issuer = new Issuer(IssuerType.BOARD, "minecraft:overworld", 0L, null, null, null);
+        PlayerMissionState state = ServerMissions.state(player);
+        MissionInstance given = ServerMissions.service().accept(state, offer, issuer, level.getGameTime());
+        ServerMissions.service().addProgress(state, given.getId(), 3);
+        ServerMissions.markDirtyAndSync(player);
+
+        player.kill(level);
+        ServerPlayer respawned = players.respawn(player, false, Entity.RemovalReason.KILLED);
+        h.assertTrue(respawned != player, "respawn must create a new player object");
+        assertHasMission(h, respawned, given, "after death");
+
+        ServerPlayer backFromEnd = players.respawn(respawned, true, Entity.RemovalReason.CHANGED_DIMENSION);
+        h.assertTrue(backFromEnd != respawned, "End return must create a new player object");
+        assertHasMission(h, backFromEnd, given, "after End return");
+
+        players.remove(backFromEnd);
+        h.succeed();
+    }
+
+    private static void assertHasMission(GameTestHelper h, ServerPlayer p, MissionInstance expected, String when) {
+        PlayerMissionState s = ServerMissions.state(p);
+        h.assertValueEqual(s.active().size(), 1, "active missions " + when);
+        MissionInstance m = s.active().get(0);
+        h.assertValueEqual(m.getId(), expected.getId(), "mission id " + when);
+        h.assertValueEqual(m.getProgress(), 3, "progress " + when);
+        h.assertValueEqual(m.getTemplateId(), "vpmissions:test_mine_iron", "template " + when);
+    }
+
+    /** Ruling R12: an unreadable stored state (unknown version or corrupt) is written back untouched. */
+    public static void unreadableStatePreserved(GameTestHelper h) {
+        String futureVersion = "{\"v\":99,\"rankPoints\":40,\"active\":[],\"history\":[]}";
+        String corrupt = "{not json";
+        for (String raw : new String[] {futureVersion, corrupt}) {
+            CompoundTag stored = new CompoundTag();
+            stored.putString(PlayerMissionAttachment.KEY_STATE, raw);
+            PlayerMissionAttachment a = new PlayerMissionAttachment();
+            a.deserialize(stored);
+            h.assertValueEqual(a.serialize().getStringOr(PlayerMissionAttachment.KEY_STATE, ""), raw,
+                    "unmodified unreadable state written back");
+
+            a.markDirty(); // the player then changes something: new state saved, raw kept aside
+            CompoundTag after = a.serialize();
+            h.assertValueEqual(after.getStringOr(PlayerMissionAttachment.KEY_UNREADABLE, ""), raw,
+                    "raw state kept after a change");
+            PlayerMissionAttachment reloaded = new PlayerMissionAttachment();
+            reloaded.deserialize(after);
+            h.assertValueEqual(reloaded.serialize().getStringOr(PlayerMissionAttachment.KEY_UNREADABLE, ""), raw,
+                    "raw state kept across reloads");
+        }
+        h.succeed();
+    }
+
+    /** A spawned villager carries the offers capability, and offers + cycle survive serialization. */
+    public static void villagerOffersRoundTrip(GameTestHelper h) {
+        Villager villager = h.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        Optional<VillagerOffersAttachment> attached = Attachments.villager(villager);
+        h.assertTrue(attached.isPresent(), "villager has no offers capability");
+        h.assertValueEqual(attached.get().cycle(), VillagerOffersAttachment.NO_CYCLE, "fresh cycle");
+
+        MissionOffer offer = sampleOffer();
+        attached.get().set(List.of(offer), 7L);
+        VillagerOffersAttachment copy = new VillagerOffersAttachment();
+        copy.deserialize(attached.get().serialize());
+        h.assertValueEqual(copy.cycle(), 7L, "cycle");
+        h.assertValueEqual(copy.offers(), List.of(offer), "offers");
+
+        CompoundTag corrupt = new CompoundTag();
+        corrupt.putString("offers", "[{\"offerId\":\"nope\"}]");
+        corrupt.putLong("cycle", 7L);
+        copy.deserialize(corrupt);
+        h.assertValueEqual(copy.offers(), List.of(), "offers after corrupt load");
+        h.assertValueEqual(copy.cycle(), VillagerOffersAttachment.NO_CYCLE, "cycle after corrupt load");
+        h.succeed();
+    }
+
+    /** Placed positions are tracked per chunk, removable, and survive the SavedData codec. */
+    public static void placedBlocksRoundTrip(GameTestHelper h) {
+        PlacedBlocksAttachment data = new PlacedBlocksAttachment();
+        BlockPos a = new BlockPos(5, 64, 5);
+        BlockPos b = new BlockPos(5, 65, 5);      // same chunk as a
+        BlockPos c = new BlockPos(-40, 12, 300);  // another chunk
+        h.assertTrue(data.add(a) && data.add(b) && data.add(c), "first adds return true");
+        h.assertFalse(data.add(a), "duplicate add returns false");
+        h.assertTrue(data.remove(b), "remove tracked");
+        h.assertFalse(data.remove(b), "remove untracked");
+
+        Tag encoded = PlacedBlocksAttachment.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        PlacedBlocksAttachment decoded = PlacedBlocksAttachment.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+        h.assertTrue(decoded.contains(a) && decoded.contains(c), "positions survive codec");
+        h.assertFalse(decoded.contains(b), "removed position stays removed");
+        h.assertTrue(PlacedBlocksAttachment.get(h.getLevel()) == PlacedBlocksAttachment.get(h.getLevel()),
+                "one instance per level");
+        h.succeed();
+    }
+
+    private static MissionOffer sampleOffer() {
+        return new MissionOffer(UUID.randomUUID(), "vpmissions:test_mine_iron",
+                new ObjectiveSpec(ObjectiveKind.MINE_BLOCK, "#minecraft:iron_ores", 16), Tier.COMMON,
+                new RewardSpec(80, "vpmissions:rewards/common"), 72000L, Rank.NOVICE);
+    }
+}

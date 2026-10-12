@@ -33,7 +33,9 @@ minecraft {
             args '--nogui'
         }
 
-        register('gameTestServer')
+        register('gameTestServer') {
+            args '--tests', 'vpmissions:*'
+        }
 
         register('data') {
             workingDir = layout.projectDirectory.dir('run-data')
