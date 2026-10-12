@@ -1,7 +1,14 @@
 package com.josebieco.vpmissions;
 
+import com.josebieco.vpmissions.mc.config.VpmClientConfig;
+import com.josebieco.vpmissions.mc.config.VpmServerConfig;
+import com.josebieco.vpmissions.mc.registry.VpmBlockEntities;
+import com.josebieco.vpmissions.mc.registry.VpmBlocks;
+import com.josebieco.vpmissions.mc.registry.VpmItems;
 import com.mojang.logging.LogUtils;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
@@ -11,6 +18,14 @@ public final class VpMissions {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public VpMissions(FMLJavaModLoadingContext context) {
+        BusGroup modBus = context.getModBusGroup();
+        VpmBlocks.BLOCKS.register(modBus);
+        VpmItems.ITEMS.register(modBus);
+        VpmBlockEntities.BLOCK_ENTITIES.register(modBus);
+        VpmItems.registerCreativeTabListener();
+
+        context.registerConfig(ModConfig.Type.SERVER, VpmServerConfig.SPEC);
+        context.registerConfig(ModConfig.Type.CLIENT, VpmClientConfig.SPEC);
         LOGGER.debug("Vanilla Plus Missions constructing");
     }
 }
