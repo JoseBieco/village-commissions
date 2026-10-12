@@ -22,6 +22,12 @@ public final class CoreJson {
 
     private CoreJson() {}
 
+    /** Thrown by the readers when the JSON is unusable; the message names the offending field. */
+    public static final class CoreJsonException extends RuntimeException {
+        public CoreJsonException(String message) { super(message); }
+        public CoreJsonException(String message, Throwable cause) { super(message, cause); }
+    }
+
     // ---- state ----
 
     public static JsonObject write(PlayerMissionState s) {
@@ -49,31 +55,86 @@ public final class CoreJson {
         return o;
     }
 
-    /** Unknown or missing schema version yields an empty state (logged); never throws for that reason. */
+    /** Same as {@link #readState(JsonObject)} but throws {@link CoreJsonException} if the root is not a JSON object. */
+    public static PlayerMissionState readState(JsonElement root) {
+        if (root == null || !root.isJsonObject()) throw new CoreJsonException("state root is not a JSON object");
+        return readState(root.getAsJsonObject());
+    }
+
+    /**
+     * Tolerant read of a persisted player state. Contract:
+     * <ul>
+     * <li>Unknown or missing schema version: WARNING logged and an EMPTY state is returned. Callers must not
+     * persist that empty state over the stored data (keep the raw string).</li>
+     * <li>Each active/history instance that fails to read is skipped with a WARNING naming index and reason.</li>
+     * <li>Missing or invalid stats counters and rankPoints default to 0 (unknown keys skipped with a warning).</li>
+     * <li>{@link CoreJsonException} only when the root itself is unusable (null / not an object).</li>
+     * </ul>
+     */
     public static PlayerMissionState readState(JsonObject o) {
-        int v = o.has("v") ? o.get("v").getAsInt() : -1;
+        if (o == null) throw new CoreJsonException("state root is null");
+        int v = -1;
+        try {
+            if (o.has("v")) v = o.get("v").getAsInt();
+        } catch (RuntimeException e) {
+            v = -1;
+        }
         if (v != SCHEMA_VERSION) {
             LOG.warning("Unknown mission state schema version " + (v < 0 ? "(missing)" : v) + "; using empty state");
             return new PlayerMissionState();
         }
-        List<MissionInstance> active = new ArrayList<>();
-        for (JsonElement e : o.getAsJsonArray("active")) active.add(readInstance(e.getAsJsonObject()));
-        List<MissionInstance> history = new ArrayList<>();
-        for (JsonElement e : o.getAsJsonArray("history")) history.add(readInstance(e.getAsJsonObject()));
-        PlayerMissionState s = new PlayerMissionState(active, history, o.get("rankPoints").getAsInt());
+        List<MissionInstance> active = readInstances(o, "active");
+        List<MissionInstance> history = readInstances(o, "history");
+        int rankPoints = o.has("rankPoints") ? lenientInt(o.get("rankPoints"), "rankPoints") : 0;
+        PlayerMissionState s = new PlayerMissionState(active, history, rankPoints);
 
-        JsonObject stats = o.getAsJsonObject("stats");
-        for (Map.Entry<String, JsonElement> e : stats.getAsJsonObject("byStatus").entrySet()) {
+        JsonObject stats = subObject(o, "stats");
+        for (Map.Entry<String, JsonElement> e : subObject(stats, "byStatus").entrySet()) {
             MissionStatus st = statusById(e.getKey());
-            if (st != null) s.stats().setByStatus(st, e.getValue().getAsInt());
+            if (st == null) { LOG.warning("Skipping unknown stats.byStatus key: " + e.getKey()); continue; }
+            s.stats().setByStatus(st, lenientInt(e.getValue(), "stats.byStatus." + e.getKey()));
         }
-        for (Map.Entry<String, JsonElement> e : stats.getAsJsonObject("completedByKind").entrySet()) {
+        for (Map.Entry<String, JsonElement> e : subObject(stats, "completedByKind").entrySet()) {
             ObjectiveKind k = ObjectiveKind.byId(e.getKey());
-            if (k != null) s.stats().setCompletedByKind(k, e.getValue().getAsInt());
+            if (k == null) { LOG.warning("Skipping unknown stats.completedByKind key: " + e.getKey()); continue; }
+            s.stats().setCompletedByKind(k, lenientInt(e.getValue(), "stats.completedByKind." + e.getKey()));
         }
-        for (Map.Entry<String, JsonElement> e : stats.getAsJsonObject("bossesKilled").entrySet())
-            s.stats().bossesKilled().put(e.getKey(), e.getValue().getAsInt());
+        for (Map.Entry<String, JsonElement> e : subObject(stats, "bossesKilled").entrySet())
+            s.stats().bossesKilled().put(e.getKey(), lenientInt(e.getValue(), "stats.bossesKilled." + e.getKey()));
         return s;
+    }
+
+    private static List<MissionInstance> readInstances(JsonObject o, String key) {
+        List<MissionInstance> out = new ArrayList<>();
+        if (!o.has(key)) return out;
+        if (!o.get(key).isJsonArray()) {
+            LOG.warning("Ignoring non-array '" + key + "' in mission state");
+            return out;
+        }
+        int i = 0;
+        for (JsonElement e : o.getAsJsonArray(key)) {
+            try {
+                if (!e.isJsonObject()) throw new CoreJsonException("entry is not a JSON object");
+                out.add(readInstance(e.getAsJsonObject()));
+            } catch (CoreJsonException ex) {
+                LOG.warning("Skipping " + key + "[" + i + "]: " + ex.getMessage());
+            }
+            i++;
+        }
+        return out;
+    }
+
+    private static JsonObject subObject(JsonObject o, String key) {
+        return o.has(key) && o.get(key).isJsonObject() ? o.getAsJsonObject(key) : new JsonObject();
+    }
+
+    private static int lenientInt(JsonElement e, String name) {
+        try {
+            return e.getAsInt();
+        } catch (RuntimeException ex) {
+            LOG.warning("Invalid number for " + name + "; using 0");
+            return 0;
+        }
     }
 
     // ---- offer ----
@@ -90,11 +151,10 @@ public final class CoreJson {
         return o;
     }
 
+    /** Fail-fast read: throws {@link CoreJsonException} on any invalid input. */
     public static MissionOffer readOffer(JsonObject o) {
-        return new MissionOffer(UUID.fromString(o.get("offerId").getAsString()), o.get("templateId").getAsString(),
-                readObjective(o.getAsJsonObject("objective")), Tier.byId(o.get("tier").getAsString()),
-                readReward(o.getAsJsonObject("reward")), o.get("timeLimitTicks").getAsLong(),
-                Rank.byId(o.get("requiredRank").getAsString()));
+        return new MissionOffer(uuid(o, "offerId"), str(o, "templateId"), readObjective(obj(o, "objective")),
+                tier(o, "tier"), readReward(obj(o, "reward")), lng(o, "timeLimitTicks"), rank(o, "requiredRank"));
     }
 
     // ---- instance ----
@@ -138,29 +198,31 @@ public final class CoreJson {
         return o;
     }
 
+    /** Fail-fast read: throws {@link CoreJsonException} on any invalid input. */
     public static MissionInstance readInstance(JsonObject o) {
-        MissionInstance m = new MissionInstance(UUID.fromString(o.get("id").getAsString()),
-                o.get("templateId").getAsString(), readObjective(o.getAsJsonObject("objective")),
-                Tier.byId(o.get("tier").getAsString()), readReward(o.getAsJsonObject("reward")),
-                readIssuer(o.getAsJsonObject("issuer")), o.get("acceptedAtGameTime").getAsLong(),
-                optLong(o, "deadlineGameTime"));
-        m.setProgress(o.get("progress").getAsInt());
-        m.setStatus(statusById(o.get("status").getAsString()));
+        MissionInstance m = new MissionInstance(uuid(o, "id"), str(o, "templateId"),
+                readObjective(obj(o, "objective")), tier(o, "tier"), readReward(obj(o, "reward")),
+                readIssuer(obj(o, "issuer")), lng(o, "acceptedAtGameTime"), optLong(o, "deadlineGameTime"));
+        m.setProgress(integer(o, "progress"));
+        String st = str(o, "status");
+        MissionStatus status = statusById(st);
+        if (status == null) throw new CoreJsonException("unknown status: " + st);
+        m.setStatus(status);
         m.setClosedAtGameTime(optLong(o, "closedAtGameTime"));
         m.setClosedAtEpochMillis(optLong(o, "closedAtEpochMillis"));
         if (o.has("closedLocation")) {
-            JsonObject l = o.getAsJsonObject("closedLocation");
-            m.setClosedLocation(new Location(l.get("dimension").getAsString(), l.get("packedPos").getAsLong(),
-                    l.get("biome").getAsString()));
+            JsonObject l = obj(o, "closedLocation");
+            m.setClosedLocation(new Location(str(l, "dimension"), lng(l, "packedPos"), str(l, "biome")));
         }
         if (o.has("rewardsGranted")) {
-            JsonObject r = o.getAsJsonObject("rewardsGranted");
+            JsonObject r = obj(o, "rewardsGranted");
             List<ItemReward> items = new ArrayList<>();
-            for (JsonElement e : r.getAsJsonArray("items")) {
+            for (JsonElement e : arr(r, "items")) {
+                if (!e.isJsonObject()) throw new CoreJsonException("rewardsGranted.items entry is not an object");
                 JsonObject io = e.getAsJsonObject();
-                items.add(new ItemReward(io.get("itemId").getAsString(), io.get("count").getAsInt()));
+                items.add(new ItemReward(str(io, "itemId"), integer(io, "count")));
             }
-            m.setRewardsGranted(new GrantedRewards(r.get("xp").getAsInt(), items));
+            m.setRewardsGranted(new GrantedRewards(integer(r, "xp"), items));
         }
         return m;
     }
@@ -176,8 +238,10 @@ public final class CoreJson {
     }
 
     private static ObjectiveSpec readObjective(JsonObject o) {
-        return new ObjectiveSpec(ObjectiveKind.byId(o.get("kind").getAsString()), o.get("target").getAsString(),
-                o.get("count").getAsInt());
+        String k = str(o, "kind");
+        ObjectiveKind kind = ObjectiveKind.byId(k);
+        if (kind == null) throw new CoreJsonException("unknown objective kind: " + k);
+        return new ObjectiveSpec(kind, str(o, "target"), integer(o, "count"));
     }
 
     private static JsonObject writeReward(RewardSpec r) {
@@ -188,7 +252,7 @@ public final class CoreJson {
     }
 
     private static RewardSpec readReward(JsonObject o) {
-        return new RewardSpec(o.get("xp").getAsInt(), o.get("lootTable").getAsString());
+        return new RewardSpec(integer(o, "xp"), str(o, "lootTable"));
     }
 
     private static JsonObject writeIssuer(Issuer i) {
@@ -203,15 +267,85 @@ public final class CoreJson {
     }
 
     private static Issuer readIssuer(JsonObject o) {
-        return new Issuer(IssuerType.valueOf(o.get("type").getAsString().toUpperCase(Locale.ROOT)),
-                o.get("dimension").getAsString(), o.get("packedPos").getAsLong(),
-                o.has("villagerUuid") ? UUID.fromString(o.get("villagerUuid").getAsString()) : null,
-                o.has("villagerName") ? o.get("villagerName").getAsString() : null,
-                o.has("profession") ? o.get("profession").getAsString() : null);
+        String t = str(o, "type");
+        IssuerType type = null;
+        for (IssuerType it : IssuerType.values()) if (it.name().toLowerCase(Locale.ROOT).equals(t)) type = it;
+        if (type == null) throw new CoreJsonException("unknown issuer type: " + t);
+        return new Issuer(type, str(o, "dimension"), lng(o, "packedPos"),
+                o.has("villagerUuid") ? uuid(o, "villagerUuid") : null,
+                o.has("villagerName") ? str(o, "villagerName") : null,
+                o.has("profession") ? str(o, "profession") : null);
+    }
+
+    // ---- strict field accessors (every failure becomes a CoreJsonException naming the field) ----
+
+    private static JsonElement req(JsonObject o, String key) {
+        JsonElement e = o.get(key);
+        if (e == null || e.isJsonNull()) throw new CoreJsonException("missing field: " + key);
+        return e;
+    }
+
+    private static String str(JsonObject o, String key) {
+        JsonElement e = req(o, key);
+        if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString()) throw new CoreJsonException("field not a string: " + key);
+        return e.getAsString();
+    }
+
+    private static int integer(JsonObject o, String key) {
+        JsonElement e = req(o, key);
+        try {
+            return e.getAsInt();
+        } catch (RuntimeException ex) {
+            throw new CoreJsonException("field not an int: " + key, ex);
+        }
+    }
+
+    private static long lng(JsonObject o, String key) {
+        JsonElement e = req(o, key);
+        try {
+            return e.getAsLong();
+        } catch (RuntimeException ex) {
+            throw new CoreJsonException("field not a long: " + key, ex);
+        }
+    }
+
+    private static UUID uuid(JsonObject o, String key) {
+        String s = str(o, key);
+        try {
+            return UUID.fromString(s);
+        } catch (IllegalArgumentException e) {
+            throw new CoreJsonException("field not a UUID: " + key, e);
+        }
+    }
+
+    private static JsonObject obj(JsonObject o, String key) {
+        JsonElement e = req(o, key);
+        if (!e.isJsonObject()) throw new CoreJsonException("field not an object: " + key);
+        return e.getAsJsonObject();
+    }
+
+    private static JsonArray arr(JsonObject o, String key) {
+        JsonElement e = req(o, key);
+        if (!e.isJsonArray()) throw new CoreJsonException("field not an array: " + key);
+        return e.getAsJsonArray();
+    }
+
+    private static Tier tier(JsonObject o, String key) {
+        String id = str(o, key);
+        Tier t = Tier.byId(id);
+        if (t == null) throw new CoreJsonException("unknown tier: " + id);
+        return t;
+    }
+
+    private static Rank rank(JsonObject o, String key) {
+        String id = str(o, key);
+        Rank r = Rank.byId(id);
+        if (r == null) throw new CoreJsonException("unknown rank: " + id);
+        return r;
     }
 
     private static Long optLong(JsonObject o, String key) {
-        return o.has(key) ? o.get(key).getAsLong() : null;
+        return o.has(key) && !o.get(key).isJsonNull() ? Long.valueOf(lng(o, key)) : null;
     }
 
     private static String statusId(MissionStatus s) { return s.name().toLowerCase(Locale.ROOT); }

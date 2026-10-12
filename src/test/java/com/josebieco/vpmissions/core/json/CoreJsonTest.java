@@ -113,4 +113,46 @@ class CoreJsonTest {
         j.remove("v");
         assertTrue(CoreJson.readState(j).active().isEmpty());
     }
+
+    @Test void corruptHistoryEntryIsSkipped() {
+        PlayerMissionState s = new PlayerMissionState(List.of(inst(ObjectiveKind.MINE_BLOCK, BOARD, null)),
+                List.of(closed(MissionStatus.COMPLETED, true), closed(MissionStatus.CANCELLED, false)), 12);
+        JsonObject j = CoreJson.write(s);
+        j.getAsJsonArray("history").get(0).getAsJsonObject().addProperty("id", "not-a-uuid");
+        PlayerMissionState r = CoreJson.readState(j);
+        assertEquals(1, r.active().size());
+        assertEquals(1, r.history().size());
+        assertEquals(MissionStatus.CANCELLED, r.history().peekFirst().getStatus());
+        assertEquals(12, r.rankPoints());
+    }
+
+    @Test void unknownTierInReadInstanceThrows() {
+        JsonObject j = CoreJson.write(inst(ObjectiveKind.MINE_BLOCK, BOARD, null));
+        j.addProperty("tier", "mythic");
+        var ex = assertThrows(CoreJson.CoreJsonException.class, () -> CoreJson.readInstance(j));
+        assertTrue(ex.getMessage().contains("tier"));
+    }
+
+    @Test void unknownIssuerTypeSkippedInReadState() {
+        PlayerMissionState s = new PlayerMissionState(List.of(inst(ObjectiveKind.MINE_BLOCK, BOARD, null),
+                inst(ObjectiveKind.VISIT, BOARD, null)), List.of(), 0);
+        JsonObject j = CoreJson.write(s);
+        j.getAsJsonArray("active").get(0).getAsJsonObject().getAsJsonObject("issuer").addProperty("type", "alien");
+        assertEquals(1, CoreJson.readState(j).active().size());
+    }
+
+    @Test void missingStatsGivesZeros() {
+        JsonObject j = CoreJson.write(new PlayerMissionState());
+        j.remove("stats");
+        j.remove("rankPoints");
+        PlayerMissionState r = CoreJson.readState(j);
+        assertEquals(0, r.rankPoints());
+        for (MissionStatus st : MissionStatus.values()) assertEquals(0, r.stats().byStatus(st));
+        assertTrue(r.stats().bossesKilled().isEmpty());
+    }
+
+    @Test void nonObjectRootThrows() {
+        assertThrows(CoreJson.CoreJsonException.class, () -> CoreJson.readState(new com.google.gson.JsonArray()));
+        assertThrows(CoreJson.CoreJsonException.class, () -> CoreJson.readState((com.google.gson.JsonElement) null));
+    }
 }
