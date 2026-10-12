@@ -212,4 +212,19 @@ class MissionServiceTest {
         assertEquals(0, s.stats().completedByKind(ObjectiveKind.KILL_ENTITY));
         assertEquals(0, s.rankPoints());
     }
+
+    /** Tracking and delivery use only the resolved ObjectiveSpec and templateId: no TemplateIndex exists here. */
+    @Test void missionWorksWithoutTemplate() {
+        PlayerMissionState s = new PlayerMissionState();
+        MissionOffer o = new MissionOffer(UUID.randomUUID(), "vpmissions:removed_by_reload",
+                new ObjectiveSpec(ObjectiveKind.KILL_ENTITY, "minecraft:zombie", 3), Tier.COMMON,
+                new RewardSpec(60, "vpmissions:rewards/common"), 0, Rank.NOVICE);
+        MissionInstance m = svc.accept(s, o, BOARD, 0L);
+        assertEquals("vpmissions:removed_by_reload", m.getTemplateId());
+        assertEquals(new ObjectiveSpec(ObjectiveKind.KILL_ENTITY, "minecraft:zombie", 3), m.getObjective());
+        svc.addProgress(s, m.getId(), 3);
+        assertEquals(MissionStatus.READY_TO_TURN_IN, m.getStatus());
+        svc.turnIn(s, m.getId(), GRANTED, LOC, 5L, 5L);
+        assertEquals(MissionStatus.COMPLETED, s.history().getFirst().getStatus());
+    }
 }

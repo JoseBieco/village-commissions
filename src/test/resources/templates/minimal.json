@@ -1,0 +1,4 @@
+{
+  "objective": { "type": "kill_entity", "target": "minecraft:zombie", "count": { "min": 5, "max": 10 } },
+  "tier": "rare"
+}
