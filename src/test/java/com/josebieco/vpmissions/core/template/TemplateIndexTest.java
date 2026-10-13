@@ -34,4 +34,8 @@ class TemplateIndexTest {
         assertSame(boardRare, idx.get("r").orElseThrow());
         assertTrue(idx.get("nope").isEmpty());
     }
+
+    @Test void allIsSortedById() {
+        assertEquals(List.of(bothCommon, boardCommon, boardRare, smithCommon), idx.all());
+    }
 }

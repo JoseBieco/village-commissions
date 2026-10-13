@@ -31,5 +31,8 @@ public final class TemplateIndex {
 
     public Optional<MissionTemplate> get(String id) { return Optional.ofNullable(byId.get(id)); }
 
+    /** Every template, ordered by id. */
+    public List<MissionTemplate> all() { return sorted; }
+
     public int size() { return byId.size(); }
 }

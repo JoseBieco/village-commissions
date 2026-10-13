@@ -98,6 +98,25 @@ public final class VpmGameTests {
     public static final RegistryObject<Consumer<GameTestHelper>> OPEN_SCREEN_LISTS_OFFERS_TURN_INS_AND_LOOT =
             TEST_FUNCTIONS.register("open_screen_lists_offers_turn_ins_and_loot", () -> NetGameTests::openScreenListsOffersTurnInsAndLoot);
 
+    public static final RegistryObject<Consumer<GameTestHelper>> MINE_COUNTS_NATURAL_ORE =
+            TEST_FUNCTIONS.register("mine_counts_natural_ore", () -> TrackerGameTests::mineCountsNaturalOre);
+    public static final RegistryObject<Consumer<GameTestHelper>> MINE_PLACED_ORE_DOES_NOT_COUNT =
+            TEST_FUNCTIONS.register("mine_placed_ore_does_not_count", () -> TrackerGameTests::minePlacedOreDoesNotCount);
+    public static final RegistryObject<Consumer<GameTestHelper>> KILL_COUNTS_ONLY_PLAYER_FINAL_BLOW =
+            TEST_FUNCTIONS.register("kill_counts_only_player_final_blow", () -> TrackerGameTests::killCountsOnlyPlayerFinalBlow);
+    public static final RegistryObject<Consumer<GameTestHelper>> COLLECT_TRACKS_INVENTORY_AND_REVERTS =
+            TEST_FUNCTIONS.register("collect_tracks_inventory_and_reverts", () -> TrackerGameTests::collectTracksInventoryAndReverts);
+    public static final RegistryObject<Consumer<GameTestHelper>> COLLECT_IGNORES_SHULKER_CONTENTS =
+            TEST_FUNCTIONS.register("collect_ignores_shulker_contents", () -> TrackerGameTests::collectIgnoresShulkerContents);
+    public static final RegistryObject<Consumer<GameTestHelper>> CRAFT_COUNTS_SHIFT_CLICK =
+            TEST_FUNCTIONS.register("craft_counts_shift_click", () -> TrackerGameTests::craftCountsShiftClick);
+    public static final RegistryObject<Consumer<GameTestHelper>> BOSS_CREDITS_ALL_PARTICIPANTS_IN_RADIUS =
+            TEST_FUNCTIONS.register("boss_credits_all_participants_in_radius", () -> TrackerGameTests::bossCreditsAllParticipantsInRadius);
+    public static final RegistryObject<Consumer<GameTestHelper>> VISIT_BIOME =
+            TEST_FUNCTIONS.register("visit_biome", () -> TrackerGameTests::visitBiome);
+    public static final RegistryObject<Consumer<GameTestHelper>> BREED_CREDITS_LOVE_CAUSE =
+            TEST_FUNCTIONS.register("breed_credits_love_cause", () -> TrackerGameTests::breedCreditsLoveCause);
+
     private VpmGameTests() {}
 
     /** The example template shipped in data/vpmissions/vpmissions/missions is loaded and indexed by "<ns>:<path>". */

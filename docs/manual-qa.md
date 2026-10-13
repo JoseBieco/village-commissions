@@ -39,3 +39,16 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] Aceitar a 20 blocos (pacote forjado ou após a Tarefa 13 afastando-se com a tela aberta) → mensagem "You are too far away." e nenhuma missão.
 - [ ] Entrar no mundo, morrer e renascer, ir ao Nether e voltar → o HUD (Tarefa 14) mostra as missões ativas e o rank corretos depois de cada evento (sync completo no login, respawn e troca de dimensão).
 - [ ] Sair do servidor e entrar em outro mundo → nenhuma missão do mundo anterior aparece (cache do cliente limpo no logout).
+
+## Tarefa 10 — Rastreadores de objetivos
+
+- [ ] Missão `mine_block` de minério de ferro: minerar minério natural conta 1 por bloco; colocar um minério de ferro e minerá-lo não conta (com `ignorePlayerPlaced = true`); com `ignorePlayerPlaced = false` conta.
+- [ ] Missão `kill_entity` (zumbi): matar com espada e com flecha do próprio arco conta; zumbi morto pelo lobo domado ou por lava/queda não conta.
+- [ ] Missão `collect_item` (diamante): o progresso sobe ao pegar diamantes (até ~1 s de atraso), cai ao jogá-los fora e a missão volta de "pronta" para ativa; diamantes dentro de uma shulker no inventário ou no slot de armadura não contam; mão secundária conta.
+- [ ] Missão `craft_item` (tábuas): shift-click no resultado com 4 troncos na grade conta 16.
+- [ ] Missão `fish_item` (bacalhau): pescar um bacalhau conta 1; pescar outro item não conta.
+- [ ] Missão `breed_animal` (vaca): alimentar duas vacas com trigo e o filhote nascer conta 1 para quem alimentou.
+- [ ] Missão `visit` de bioma (ex. `minecraft:desert`) completa até ~2 s depois de entrar no bioma; `visit` de estrutura (ex. `#minecraft:village`) completa só dentro de uma peça da vila (casa/rua), não no espaço vazio do bounding box.
+- [ ] `kill_boss` (Wither) em servidor com 2 clientes: os dois acertam o Wither nos últimos 30 s e estão perto na morte → ambos recebem progresso; um terceiro jogador a mais de 128 blocos não recebe.
+- [ ] `kill_boss` (Dragão do Fim) em grupo: todos que acertaram o dragão (inclusive por explosão de cristal) e estão no raio recebem crédito no golpe final.
+- [ ] O HUD/delta (Tarefa 14) mostra o progresso atualizado logo após cada evento acima.

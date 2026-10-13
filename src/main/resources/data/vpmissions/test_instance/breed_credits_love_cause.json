@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "vpmissions:breed_credits_love_cause",
+  "environment": "minecraft:default",
+  "structure": "vpmissions:empty3x3x3",
+  "max_ticks": 100
+}

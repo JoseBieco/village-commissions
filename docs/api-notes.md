@@ -367,7 +367,7 @@ Fontes: `net/minecraftforge/event/level/BlockEvent.java`, `event/entity/living/{
 
 **EventBus 7 — regras:**
 - `EventBus<E>.addListener(Consumer<E>)` / `addListener(byte priority, Consumer<E>)`.
-- `CancellableEventBus<E>`: `addListener(Predicate<E>)` (retorne `true` para cancelar), `addListener(byte, Predicate<E>)`, `addListener(boolean alwaysCancelling, Consumer<E>)`, e **monitor** `addListener(ObjBooleanBiConsumer<E>)` = `(event, wasCancelled) -> {}` (sem parâmetro de prioridade; roda depois de todos). Use o monitor para contar progresso somente se o evento não foi cancelado. O compilador pode precisar do tipo explícito no lambda: `(BlockEvent.BreakEvent e, boolean cancelled) -> ...`.
+- `CancellableEventBus<E>`: `addListener(Predicate<E>)` (retorne `true` para cancelar), `addListener(byte, Predicate<E>)`, `addListener(boolean alwaysCancelling, Consumer<E>)`, e **monitor** `addListener(ObjBooleanBiConsumer<E>)` = `(event, wasCancelled) -> {}` (sem parâmetro de prioridade; roda depois de todos). Use o monitor para contar progresso somente se o evento não foi cancelado. **⚠ Corrigido na Tarefa 10 [runtime ✔]: em EventBus 7.0.6 um listener monitor NÃO é chamado quando o bus não tem nenhum listener comum** (`LivingDeathEvent`, `LivingDamageEvent`, `EntityPlaceEvent` com só o nosso monitor: zero chamadas; `BreakEvent` passou a chamar o monitor assim que um `Predicate` foi registrado no mesmo bus). Para "contar só o que não foi cancelado" use `BUS.addListener(Priority.LOWEST, (E e) -> { ...; return false; })`: listeners de prioridade menor não rodam depois que um anterior cancela. Os exemplos com `(e, cancelled)` abaixo compilam, mas não confie neles. O compilador pode precisar do tipo explícito no lambda: `(BlockEvent.BreakEvent e, boolean cancelled) -> ...`.
 - `Priority.HIGHEST=127, HIGH=64, NORMAL=0, LOW=-64, LOWEST=-127, MONITOR=-128`.
 - Eventos de mod (`IModBusEvent`): `Evento.getBus(modBusGroup)`. Eventos de jogo: `Evento.BUS`.
 - O MDK liga `eventbus.api.strictRuntimeChecks=true` nos runs; todos os listeners abaixo passaram no `runGameTestServer`. **[runtime ✔]**
@@ -422,6 +422,19 @@ PlayerInteractEvent.EntityInteractSpecific.BUS.addListener(e -> {
 });
 ```
 
+**Tarefa 10 — rastreadores [runtime ✔]** (fontes `ForgeHooks.java:410-520`, `ServerPlayerGameMode.java:290,400`, `world/inventory/{ResultSlot,CraftingMenu,AbstractContainerMenu,Slot}.java`, `LivingEntity.java:1206,1493,2023`, `boss/enderdragon/EnderDragon.java:478-600`, `animal/Animal.java:210`, `event/entity/living/BabyEntitySpawnEvent.java`, `event/level/BlockEvent.java`, `common/util/BlockSnapshot.java`; `javap` de `CancellableEventBus`):
+- `BreakEvent` é postado com `BUS.fire(event)` e o hook só olha `event.getResult().isDenied()` (pré-negado se a ferramenta não pode quebrar / `blockActionRestricted`). Cheque `!e.getResult().isDenied()`. É disparado **antes** de remover o bloco (`ServerPlayerGameMode.destroyBlock`), inclusive no criativo. Explosões/pistões não disparam `BreakEvent`.
+- Colocação: `ItemStack.useOn` → `ForgeHooks.onPlaceItemIntoWorld` captura snapshots e dispara **`EntityPlaceEvent.BUS`** (1 bloco) ou **`EntityMultiPlaceEvent.BUS`** (cama, porta…) — são **buses separados**, registre nos dois. `BlockSnapshot.getCurrentBlock()` = estado colocado; `getLevel()` (`LevelAccessor`), `getPos()`; multi: `getReplacedBlockSnapshots()`.
+- `LivingDeathEvent` (record, `post`) é disparado no início de `LivingEntity.die`, **antes** do guard `!dead`. Atacante = `getSource().getEntity()` (dono do projétil; um pet domado é ele mesmo a entidade, não o dono). O Dragão do Fim morre por esse caminho no golpe final (depois entra em `DYING` por 200 ticks, ainda no mundo).
+- `LivingDamageEvent` (mutável, `post`) vem de `actuallyHurt`, depois de armadura/absorção, antes de `setHealth` → o golpe final também passa por ele antes do `LivingDeathEvent`. O dano ao Dragão (inclusive explosão de cristal, `explosion(crystal, player)`) chega por `reallyHurt` → `LivingEntity.hurtServer`.
+- Cooldown de dano: `LivingEntity.hurtServer` usa o campo privado `damageCooldownTime` (não `invulnerableTime`): dentro de 10 ticks um golpe só conta se for **maior** que `lastHurt`. Em GameTest use danos crescentes.
+- **Craft e shift-click:** `ItemCraftedEvent` sai de `ResultSlot.checkTakeAchievements` quando `removeCount > 0`. Clique normal: 1 evento com o stack pego (contagem = resultado da receita). **Shift-click**: `AbstractContainerMenu.doClick(QUICK_MOVE)` repete `quickMoveStack` enquanto o resultado continuar o mesmo item; cada repetição faz `slot.onQuickCraft(stack, clicked)` → **1 evento por craft** com `getCrafting()` = cópia do resultado (contagem cheia da receita, mesmo se o inventário encheu e o resto foi dropado). Somar `getCrafting().getCount()` por evento dá o total. Leia a contagem dentro do listener. Também dispara no cliente (filtre `ServerPlayer`).
+- `BabyEntitySpawnEvent`: `getCausedByPlayer()` = `getLoveCause()` do pai A, senão do B; `getChild()` pode ser `null`. Teste: `animal.setInLove(player)` + `animal.spawnChildFromBreeding(level, partner)`.
+- `PlayerTickEvent.Pre/Post` sai de `Player.tick`, que no servidor é chamado por `ServerPlayer.doTick()` (via conexão) — **o mock de GameTest não é tickado**; chame a lógica diretamente. `tickCount` sobe em `Entity.baseTick`.
+- Inventário: `getInventory().getNonEquipmentItems()` = 36 slots (hotbar 0–8 + principal); `getOffhandItem()`; armadura fica fora. Conteúdo de shulker/bundle está em componentes (`DataComponents.CONTAINER` / `BUNDLE_CONTENTS`), não em slots. `ItemContainerContents.fromItems(list)`.
+- `EntityLeaveLevelEvent` (record, `EventBus`) também dispara no cliente — filtre `!e.getLevel().isClientSide()` antes de mexer em estado do servidor.
+- Craft em GameTest: `new CraftingMenu(id, player.getInventory(), ContainerLevelAccess.create(level, pos))`, `menu.getSlot(1).set(stack)` recalcula o resultado; `menu.clicked(CraftingMenu.RESULT_SLOT, 0, ContainerInput.QUICK_MOVE, player)`. Colocação: `player.gameMode.useItemOn(player, level, stack, hand, new BlockHitResult(...))`; quebra: `player.gameMode.destroyBlock(pos)`.
+
 Outros dados verificados: `level.getGameTime()` (`LevelAccessor`), `player.giveExperiencePoints(int)`, `player.getInventory().add(stack)`, `player.drop(stack, false, Prediction)`; villager: `villager.getVillagerData()` → record `VillagerData(Holder<VillagerType> type, Holder<VillagerProfession> profession, int level)`, chaves `VillagerProfession.NONE`, `VillagerProfession.NITWIT` (`ResourceKey`), `villager.isBaby()`.
 
 ## 11. Loot tables
@@ -459,6 +472,8 @@ Fontes: `net/minecraft/core/TypedInstance.java`, `world/item/ItemInstance.java`,
 - Bioma: `level.getBiome(pos)` → `Holder<Biome>`; `.is(BiomeTags.IS_FOREST)` / `.is(ResourceKey<Biome>)`.
 - Estrutura (dentro de **peça**): `serverLevel.structureManager().getStructureWithPieceAt(pos, TagKey<Structure>)` → `StructureStart`; `.isValid()`. Variantes com `HolderSet<Structure>`, `Predicate<Holder<Structure>>`; `getStructureAt(pos, Structure)` testa só o bounding box geral.
 - Tag de string `"#ns:path"` → `TagKey.create(Registries.ITEM, Identifier.parse("ns:path"))`.
+- **[runtime ✔ Tarefa 10]** `Holder.is(Identifier)` existe. Igualdade por id: `BuiltInRegistries.ITEM/BLOCK/ENTITY_TYPE.getKey(x)`; tag de entidade: `BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(tag)`. Registros dinâmicos: `registryAccess().lookupOrThrow(Registries.BIOME|STRUCTURE)` → `Registry<T>`: `containsKey(Identifier)`, `get(TagKey)` → `Optional<HolderSet.Named>` (presente só se a tag existe), `key()`. `getStructureWithPieceAt(pos, Predicate<Holder<Structure>>)` com `h -> h.is(resourceKey)` para um id.
+- **Regra VISIT (Tarefa 10, `TargetMatcher.isStructureTarget`)**: o alvo é estrutura sse nomeia um id/tag existente no registro `STRUCTURE` **e não** um id/tag existente em `BIOME`; caso contrário é bioma (empate → bioma; no vanilla não há id/tag nos dois). Estrutura exige estar dentro de uma **peça** (`getStructureWithPieceAt`).
 
 ```java
 TagKey<Item> custom = TagKey.create(Registries.ITEM, Identifier.parse("c:ingots"));
@@ -557,6 +572,8 @@ public static void smoke(GameTestHelper helper) {
 Saída real sem filtro: `2 tests are now running…`, `SMOKE: pool injection ok 87 -> 90; gameTime=11521`, `All 2 required tests passed :)`, `BUILD SUCCESSFUL in 53s` (o 2º teste não é deste mod; origem não investigada — sem o smoke test, o run executa só ele: `All 1 required tests passed :)`, exit 0).
 
 Filtro por namespace (testado): no `build.gradle`, `register('gameTestServer') { args '--tests', 'vpmissions:*' }` → `1 tests are now running…`, `All 1 required tests passed :)`. **Atenção:** se nenhum teste casar, o servidor loga `Test selection matcher (vpmissions:*) found no tests` e a task **falha (exit 1)**. O filtro foi adicionado ao `build.gradle` na Tarefa 7, junto com os primeiros `test_instance` do mod.
+
+**Tarefa 10:** em `vpmissions:empty3x3x3` o bloco em `relative(x, 0, z)` **não** é sólido no momento do teste (um clique de colocação nele o substituiu). Para colocar blocos via `useItemOn`, ponha antes um bloco de apoio (`level.setBlockAndUpdate(below, STONE)`).
 
 ## 15. Injeção nas pools de jigsaw das vilas — DECISÃO **[runtime ✔]**
 

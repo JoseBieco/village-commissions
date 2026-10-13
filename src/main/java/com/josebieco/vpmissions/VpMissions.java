@@ -12,6 +12,7 @@ import com.josebieco.vpmissions.mc.registry.VpmBlockEntities;
 import com.josebieco.vpmissions.mc.registry.VpmBlocks;
 import com.josebieco.vpmissions.mc.registry.VpmItems;
 import com.josebieco.vpmissions.mc.service.IssuerInteractions;
+import com.josebieco.vpmissions.mc.track.ObjectiveTrackers;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
@@ -35,6 +36,7 @@ public final class VpMissions {
         MissionTemplateLoader.register();
         Attachments.register();
         IssuerInteractions.register();
+        ObjectiveTrackers.register();
         VpmNetwork.init();
         MissionSync.register();
         if (FMLEnvironment.dist.isClient()) ClientPayloadHandler.install(); // client classes only load on the client
