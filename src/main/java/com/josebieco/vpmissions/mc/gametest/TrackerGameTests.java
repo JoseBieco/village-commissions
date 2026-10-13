@@ -8,6 +8,7 @@ import com.josebieco.vpmissions.core.model.ObjectiveKind;
 import com.josebieco.vpmissions.core.model.ObjectiveSpec;
 import com.josebieco.vpmissions.core.model.RewardSpec;
 import com.josebieco.vpmissions.core.model.Tier;
+import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.data.PlacedBlocksAttachment;
 import com.josebieco.vpmissions.mc.net.MissionSync;
 import com.josebieco.vpmissions.mc.net.payloads.MissionDelta;
@@ -208,11 +209,14 @@ final class TrackerGameTests {
 
     /**
      * A Wither damaged by 3 players with KILL_BOSS missions: two at 50 blocks, one at 200 (radius 128). Only the two
-     * nearby are credited. A damage record older than 600 ticks does not make a participant.
+     * nearby are credited. A damage record older than 600 ticks does not make a participant. Runs with
+     * enableBossMissions=false: that flag only filters offers, accepted boss missions are still credited (ruling R20).
      */
     static void bossCreditsAllParticipantsInRadius(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         List<ServerPlayer> players = new ArrayList<>();
+        boolean bossMissions = VpmServerConfig.ENABLE_BOSS_MISSIONS.get();
+        VpmServerConfig.ENABLE_BOSS_MISSIONS.set(false);
         try {
             WitherBoss wither = h.spawn(EntityTypes.WITHER, new BlockPos(1, 1, 1));
             wither.setNoAi(true);
@@ -238,6 +242,7 @@ final class TrackerGameTests {
             h.assertValueEqual(missions.get(2).getProgress(), 0, "player at 200 not credited");
             h.assertValueEqual(BossParticipation.participants(wither, now, 1000).size(), 0, "records cleared on death");
         } finally {
+            VpmServerConfig.ENABLE_BOSS_MISSIONS.set(bossMissions);
             for (ServerPlayer p : players) remove(h, p);
         }
         h.succeed();

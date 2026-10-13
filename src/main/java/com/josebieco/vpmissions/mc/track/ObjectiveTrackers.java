@@ -155,7 +155,6 @@ public final class ObjectiveTrackers {
 
     /** KILL_BOSS participation: record damage by players who have an active KILL_BOSS mission for this entity. */
     private static void onDamage(LivingDamageEvent e) {
-        if (!VpmServerConfig.ENABLE_BOSS_MISSIONS.get()) return;
         if (!(e.getSource().getEntity() instanceof ServerPlayer p) || !(e.getEntity().level() instanceof ServerLevel level)) return;
         LivingEntity boss = e.getEntity();
         if (hasActive(p, ObjectiveKind.KILL_BOSS, m -> TargetMatcher.matchesEntity(target(m), boss.getType()))) {
@@ -171,10 +170,9 @@ public final class ObjectiveTrackers {
         if (e.getSource().getEntity() instanceof ServerPlayer killer) {
             add(killer, ObjectiveKind.KILL_ENTITY, m -> TargetMatcher.matchesEntity(target(m), dead.getType()) ? 1 : 0);
         }
-        if (VpmServerConfig.ENABLE_BOSS_MISSIONS.get()) {
-            for (ServerPlayer p : BossParticipation.participants(dead, level.getGameTime(), VpmServerConfig.BOSS_PARTICIPATION_RADIUS.get())) {
-                add(p, ObjectiveKind.KILL_BOSS, m -> TargetMatcher.matchesEntity(target(m), dead.getType()) ? 1 : 0);
-            }
+        // Ruling R20: enableBossMissions only filters offer generation; accepted KILL_BOSS missions are always credited.
+        for (ServerPlayer p : BossParticipation.participants(dead, level.getGameTime(), VpmServerConfig.BOSS_PARTICIPATION_RADIUS.get())) {
+            add(p, ObjectiveKind.KILL_BOSS, m -> TargetMatcher.matchesEntity(target(m), dead.getType()) ? 1 : 0);
         }
         BossParticipation.clear(dead);
     }
