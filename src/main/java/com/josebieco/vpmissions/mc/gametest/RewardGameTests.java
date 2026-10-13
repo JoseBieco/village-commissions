@@ -1,5 +1,6 @@
 package com.josebieco.vpmissions.mc.gametest;
 
+import com.josebieco.vpmissions.core.json.CoreJson;
 import com.josebieco.vpmissions.core.model.GrantedRewards;
 import com.josebieco.vpmissions.core.model.Issuer;
 import com.josebieco.vpmissions.core.model.ItemReward;
@@ -16,9 +17,13 @@ import com.josebieco.vpmissions.core.reward.RewardCalculator;
 import com.josebieco.vpmissions.core.state.PlayerMissionState;
 import com.josebieco.vpmissions.core.state.TurnInResult;
 import com.josebieco.vpmissions.mc.config.VpmServerConfig;
+import com.josebieco.vpmissions.mc.data.Attachments;
+import com.josebieco.vpmissions.mc.data.PlayerMissionAttachment;
 import com.josebieco.vpmissions.mc.net.ActionResult;
 import com.josebieco.vpmissions.mc.net.ServerPayloadHandlers;
+import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.net.payloads.MissionEvent;
+import com.josebieco.vpmissions.mc.net.payloads.SyncRank;
 import com.josebieco.vpmissions.mc.net.payloads.TurnIn;
 import com.josebieco.vpmissions.mc.registry.VpmBlocks;
 import com.josebieco.vpmissions.mc.service.ExpiryTicker;
@@ -26,6 +31,7 @@ import com.josebieco.vpmissions.mc.service.IssuerResolver;
 import com.josebieco.vpmissions.mc.service.LootPreview;
 import com.josebieco.vpmissions.mc.service.ServerMissions;
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +40,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -277,6 +284,86 @@ final class RewardGameTests {
                 h.assertTrue(items.contains("minecraft:elytra") && items.contains("minecraft:totem_of_undying"),
                         "legendary has elytra and totem");
             }
+        }
+        h.succeed();
+    }
+
+    /**
+     * A READY mission whose deadline has passed (ticker not run yet) is expired by the turn-in itself: no rewards,
+     * EXPIRED in history, EXPIRED event sent. The deadline is put in the past by accepting it in the past, which is
+     * equivalent to advancing gameTime without moving the shared overworld clock under the other GameTests.
+     */
+    static void turnInPastDeadlineExpires(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos pos = placeBoard(h);
+        Issuer board = IssuerResolver.board(level, pos);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        List<Object> sent = new ArrayList<>();
+        Runnable stopObserving = VpmNetwork.observeSends((to, msg) -> { if (to == p) sent.add(msg); });
+        try {
+            p.setPos(Vec3.atCenterOf(pos).add(2, 0, 0));
+            PlayerMissionState s = ServerMissions.state(p);
+            long now = level.getGameTime();
+            MissionInstance m = ServerMissions.service().accept(s, offer(ObjectiveKind.MINE_BLOCK, "minecraft:iron_ore", 1,
+                    Tier.COMMON, 80, 20L), board, now - 100L);
+            ServerMissions.service().addProgress(s, m.getId(), 1);
+            h.assertValueEqual(m.getStatus(), MissionStatus.READY_TO_TURN_IN, "ready before the turn-in");
+            h.assertTrue(now >= m.getDeadlineGameTime(), "gameTime past the deadline");
+            int xpBefore = p.totalExperience;
+
+            h.assertValueEqual(ServerPayloadHandlers.turnIn(p, TurnIn.of(m.getId(), board)), ActionResult.IGNORED,
+                    "turn-in of an overdue mission");
+            h.assertValueEqual(p.totalExperience, xpBefore, "no XP");
+            h.assertTrue(p.getInventory().getNonEquipmentItems().stream().allMatch(ItemStack::isEmpty), "no items");
+            MissionInstance closed = s.history().peekFirst();
+            h.assertValueEqual(closed.getId(), m.getId(), "mission in history");
+            h.assertValueEqual(closed.getStatus(), MissionStatus.EXPIRED, "status");
+            h.assertTrue(closed.getRewardsGranted() == null, "no rewards recorded");
+            List<MissionEvent> events = sent.stream().filter(MissionEvent.class::isInstance).map(MissionEvent.class::cast).toList();
+            h.assertValueEqual(events.stream().map(MissionEvent::type).toList(), List.of(MissionEvent.Type.EXPIRED),
+                    "events sent");
+            h.assertValueEqual(events.get(0).mission().orElseThrow().getId(), m.getId(), "expired event mission");
+        } finally {
+            stopObserving.run();
+            remove(h, p);
+        }
+        h.succeed();
+    }
+
+    /** End to end: 9 rank points + a COMMON turn-in (1 point) through the handler → APPRENTICE, RANK_UP and SyncRank sent. */
+    static void turnInRankUpViaHandler(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos pos = placeBoard(h);
+        Issuer board = IssuerResolver.board(level, pos);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        List<Object> sent = new ArrayList<>();
+        Runnable stopObserving = VpmNetwork.observeSends((to, msg) -> { if (to == p) sent.add(msg); });
+        try {
+            // preset 9 points through the attachment's normal load path (restore constructor + CoreJson)
+            CompoundTag saved = new CompoundTag();
+            saved.putString(PlayerMissionAttachment.KEY_STATE,
+                    CoreJson.write(new PlayerMissionState(List.of(), List.of(), 9)).toString());
+            Attachments.player(p).orElseThrow().deserialize(saved);
+            PlayerMissionState s = ServerMissions.state(p);
+            h.assertValueEqual(s.rank(), Rank.NOVICE, "rank with 9 points");
+
+            p.setPos(Vec3.atCenterOf(pos).add(2, 0, 0));
+            MissionInstance m = ServerMissions.service().accept(s, offer(ObjectiveKind.MINE_BLOCK, "minecraft:iron_ore", 1,
+                    Tier.COMMON, 80, 72000L), board, level.getGameTime());
+            ServerMissions.service().addProgress(s, m.getId(), 1);
+            sent.clear();
+
+            h.assertValueEqual(ServerPayloadHandlers.turnIn(p, TurnIn.of(m.getId(), board)), ActionResult.OK, "turn in");
+            h.assertValueEqual(ServerMissions.state(p).rankPoints(), 10, "rank points");
+            h.assertValueEqual(ServerMissions.state(p).rank(), Rank.APPRENTICE, "rank");
+            List<MissionEvent> events = sent.stream().filter(MissionEvent.class::isInstance).map(MissionEvent.class::cast).toList();
+            h.assertValueEqual(events.stream().map(MissionEvent::type).toList(),
+                    List.of(MissionEvent.Type.TURNED_IN, MissionEvent.Type.RANK_UP), "events sent");
+            h.assertValueEqual(events.get(1).rank(), Rank.APPRENTICE, "RANK_UP rank");
+            h.assertTrue(sent.contains(new SyncRank(10)), "SyncRank(10) sent");
+        } finally {
+            stopObserving.run();
+            remove(h, p);
         }
         h.succeed();
     }

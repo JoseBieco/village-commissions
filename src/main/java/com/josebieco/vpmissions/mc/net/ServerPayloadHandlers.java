@@ -19,6 +19,7 @@ import com.josebieco.vpmissions.mc.net.payloads.CancelMission;
 import com.josebieco.vpmissions.mc.net.payloads.HistoryPage;
 import com.josebieco.vpmissions.mc.net.payloads.RequestHistory;
 import com.josebieco.vpmissions.mc.net.payloads.TurnIn;
+import com.josebieco.vpmissions.mc.service.ExpiryTicker;
 import com.josebieco.vpmissions.mc.service.HistoryQuery;
 import com.josebieco.vpmissions.mc.service.IssuerInteractions;
 import com.josebieco.vpmissions.mc.service.IssuerResolver;
@@ -61,6 +62,7 @@ public final class ServerPayloadHandlers {
      * sync and {@link MissionFeedback} (toast events, sounds).
      */
     public static ActionResult turnIn(ServerPlayer p, TurnIn msg) {
+        ExpiryTicker.expire(p); // a mission past its deadline expires now instead of being turned in (no 100-tick window)
         Located at = locate(p, msg::issuer);
         ActionResult r = at == null ? ignored(p, "TurnIn: issuer unknown or gone") : turnInAt(p, at, msg.missionId());
         return finish(p, r, at);

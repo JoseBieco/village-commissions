@@ -133,6 +133,10 @@ public final class VpmGameTests {
             TEST_FUNCTIONS.register("mission_event_payloads", () -> RewardGameTests::missionEventPayloads);
     public static final RegistryObject<Consumer<GameTestHelper>> REWARD_TABLES_RESPECT_TIERS =
             TEST_FUNCTIONS.register("reward_tables_respect_tiers", () -> RewardGameTests::rewardTablesRespectTiers);
+    public static final RegistryObject<Consumer<GameTestHelper>> TURN_IN_PAST_DEADLINE_EXPIRES =
+            TEST_FUNCTIONS.register("turn_in_past_deadline_expires", () -> RewardGameTests::turnInPastDeadlineExpires);
+    public static final RegistryObject<Consumer<GameTestHelper>> TURN_IN_RANK_UP_VIA_HANDLER =
+            TEST_FUNCTIONS.register("turn_in_rank_up_via_handler", () -> RewardGameTests::turnInRankUpViaHandler);
 
     private VpmGameTests() {}
 

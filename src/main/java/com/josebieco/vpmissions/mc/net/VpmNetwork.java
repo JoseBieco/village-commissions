@@ -11,6 +11,8 @@ import com.josebieco.vpmissions.mc.net.payloads.RequestHistory;
 import com.josebieco.vpmissions.mc.net.payloads.SyncActiveMissions;
 import com.josebieco.vpmissions.mc.net.payloads.SyncRank;
 import com.josebieco.vpmissions.mc.net.payloads.TurnIn;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +30,7 @@ public final class VpmNetwork {
     public static final int PROTOCOL_VERSION = 1;
 
     private static volatile ClientPayloadSink clientSink = ClientPayloadSink.NONE;
+    private static final List<BiConsumer<ServerPlayer, Object>> SEND_OBSERVERS = new CopyOnWriteArrayList<>();
 
     public static final SimpleChannel CHANNEL = ChannelBuilder
             .named(Identifier.fromNamespaceAndPath(VpMissions.MODID, "main"))
@@ -61,7 +64,17 @@ public final class VpmNetwork {
     }
 
     public static void sendToPlayer(ServerPlayer player, Object msg) {
+        for (BiConsumer<ServerPlayer, Object> o : SEND_OBSERVERS) o.accept(player, msg);
         CHANNEL.send(msg, PacketDistributor.PLAYER.with(player));
+    }
+
+    /**
+     * Observes every server → client payload passed to {@link #sendToPlayer} (GameTests and diagnostics; none are
+     * registered in normal play). Returns the handle that removes the observer.
+     */
+    public static Runnable observeSends(BiConsumer<ServerPlayer, Object> observer) {
+        SEND_OBSERVERS.add(observer);
+        return () -> SEND_OBSERVERS.remove(observer);
     }
 
     public static void sendToServer(Object msg) {
