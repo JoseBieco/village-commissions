@@ -117,6 +117,23 @@ public final class VpmGameTests {
     public static final RegistryObject<Consumer<GameTestHelper>> BREED_CREDITS_LOVE_CAUSE =
             TEST_FUNCTIONS.register("breed_credits_love_cause", () -> TrackerGameTests::breedCreditsLoveCause);
 
+    public static final RegistryObject<Consumer<GameTestHelper>> TURN_IN_GRANTS_XP_AND_ITEMS =
+            TEST_FUNCTIONS.register("turn_in_grants_xp_and_items", () -> RewardGameTests::turnInGrantsXpAndItems);
+    public static final RegistryObject<Consumer<GameTestHelper>> TURN_IN_COLLECT_CONSUMES_ITEMS =
+            TEST_FUNCTIONS.register("turn_in_collect_consumes_items", () -> RewardGameTests::turnInCollectConsumesItems);
+    public static final RegistryObject<Consumer<GameTestHelper>> TURN_IN_FULL_INVENTORY_DROPS =
+            TEST_FUNCTIONS.register("turn_in_full_inventory_drops", () -> RewardGameTests::turnInFullInventoryDrops);
+    public static final RegistryObject<Consumer<GameTestHelper>> VILLAGER_MISSION_AT_OTHER_VILLAGER_REJECTED =
+            TEST_FUNCTIONS.register("villager_mission_at_other_villager_rejected", () -> RewardGameTests::villagerMissionAtOtherVillagerRejected);
+    public static final RegistryObject<Consumer<GameTestHelper>> EXPIRES_AFTER_DEADLINE =
+            TEST_FUNCTIONS.register("expires_after_deadline", () -> RewardGameTests::expiresAfterDeadline);
+    public static final RegistryObject<Consumer<GameTestHelper>> EXPIRES_ON_LOGIN_WHEN_OFFLINE_PAST_DEADLINE =
+            TEST_FUNCTIONS.register("expires_on_login_when_offline_past_deadline", () -> RewardGameTests::expiresOnLoginWhenOfflinePastDeadline);
+    public static final RegistryObject<Consumer<GameTestHelper>> MISSION_EVENT_PAYLOADS =
+            TEST_FUNCTIONS.register("mission_event_payloads", () -> RewardGameTests::missionEventPayloads);
+    public static final RegistryObject<Consumer<GameTestHelper>> REWARD_TABLES_RESPECT_TIERS =
+            TEST_FUNCTIONS.register("reward_tables_respect_tiers", () -> RewardGameTests::rewardTablesRespectTiers);
+
     private VpmGameTests() {}
 
     /** The example template shipped in data/vpmissions/vpmissions/missions is loaded and indexed by "<ns>:<path>". */

@@ -5,6 +5,7 @@ import com.josebieco.vpmissions.mc.net.payloads.AcceptOffer;
 import com.josebieco.vpmissions.mc.net.payloads.CancelMission;
 import com.josebieco.vpmissions.mc.net.payloads.HistoryPage;
 import com.josebieco.vpmissions.mc.net.payloads.MissionDelta;
+import com.josebieco.vpmissions.mc.net.payloads.MissionEvent;
 import com.josebieco.vpmissions.mc.net.payloads.OpenBoardScreen;
 import com.josebieco.vpmissions.mc.net.payloads.RequestHistory;
 import com.josebieco.vpmissions.mc.net.payloads.SyncActiveMissions;
@@ -39,6 +40,7 @@ public final class VpmNetwork {
                     .addMain(SyncRank.class, SyncRank.STREAM_CODEC, (msg, ctx) -> clientSink.handle(msg))
                     .addMain(OpenBoardScreen.class, OpenBoardScreen.STREAM_CODEC, (msg, ctx) -> clientSink.handle(msg))
                     .addMain(HistoryPage.class, HistoryPage.STREAM_CODEC, (msg, ctx) -> clientSink.handle(msg))
+                    .addMain(MissionEvent.class, MissionEvent.STREAM_CODEC, (msg, ctx) -> clientSink.handle(msg))
                 .serverbound()
                     .addMain(AcceptOffer.class, AcceptOffer.STREAM_CODEC, fromPlayer(ServerPayloadHandlers::accept))
                     .addMain(TurnIn.class, TurnIn.STREAM_CODEC, fromPlayer(ServerPayloadHandlers::turnIn))

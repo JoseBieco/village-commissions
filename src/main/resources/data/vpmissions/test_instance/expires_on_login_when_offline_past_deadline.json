@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "vpmissions:expires_on_login_when_offline_past_deadline",
+  "environment": "minecraft:default",
+  "structure": "vpmissions:empty3x3x3",
+  "max_ticks": 100
+}

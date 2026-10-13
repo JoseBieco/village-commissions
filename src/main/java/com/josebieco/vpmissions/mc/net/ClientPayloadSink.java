@@ -2,6 +2,7 @@ package com.josebieco.vpmissions.mc.net;
 
 import com.josebieco.vpmissions.mc.net.payloads.HistoryPage;
 import com.josebieco.vpmissions.mc.net.payloads.MissionDelta;
+import com.josebieco.vpmissions.mc.net.payloads.MissionEvent;
 import com.josebieco.vpmissions.mc.net.payloads.OpenBoardScreen;
 import com.josebieco.vpmissions.mc.net.payloads.SyncActiveMissions;
 import com.josebieco.vpmissions.mc.net.payloads.SyncRank;
@@ -23,4 +24,7 @@ public interface ClientPayloadSink {
     default void handle(OpenBoardScreen msg) {}
 
     default void handle(HistoryPage msg) {}
+
+    /** Turn-in / expiry / rank-up toast (rendered by Task 14). */
+    default void handle(MissionEvent msg) {}
 }

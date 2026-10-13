@@ -10,6 +10,7 @@ import com.josebieco.vpmissions.core.model.MissionStatus;
 import com.josebieco.vpmissions.core.model.ObjectiveKind;
 import com.josebieco.vpmissions.core.state.AcceptResult;
 import com.josebieco.vpmissions.core.state.PlayerMissionState;
+import com.josebieco.vpmissions.core.state.TurnInResult;
 import com.josebieco.vpmissions.core.state.TurnInRules;
 import com.josebieco.vpmissions.mc.board.MissionBoardBlockEntity;
 import com.josebieco.vpmissions.mc.board.OfferStore;
@@ -21,8 +22,10 @@ import com.josebieco.vpmissions.mc.net.payloads.TurnIn;
 import com.josebieco.vpmissions.mc.service.HistoryQuery;
 import com.josebieco.vpmissions.mc.service.IssuerInteractions;
 import com.josebieco.vpmissions.mc.service.IssuerResolver;
+import com.josebieco.vpmissions.mc.service.MissionFeedback;
+import com.josebieco.vpmissions.mc.service.RewardGranter;
 import com.josebieco.vpmissions.mc.service.ServerMissions;
-import java.util.List;
+import com.josebieco.vpmissions.mc.track.CollectSlots;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -53,8 +56,9 @@ public final class ServerPayloadHandlers {
     }
 
     /**
-     * Turn-in button: issuer near, mission active, {@link TurnInRules}, mission READY. Task 11 adds item removal,
-     * rewards, toasts and sounds (see {@link #grantRewards}).
+     * Turn-in button: issuer near, mission active, {@link TurnInRules}, mission READY (COLLECT_ITEM: the items are in
+     * the inventory and are removed). Then {@link RewardGranter} (XP + loot), {@code MissionService.turnIn}, a full
+     * sync and {@link MissionFeedback} (toast events, sounds).
      */
     public static ActionResult turnIn(ServerPlayer p, TurnIn msg) {
         Located at = locate(p, msg::issuer);
@@ -104,22 +108,33 @@ public final class ServerPayloadHandlers {
         if (!TurnInRules.canTurnInAt(m, at.issuer(), IssuerResolver.originalVillagerReachable(p.level(), m))) {
             return ActionResult.WRONG_ISSUER;
         }
-        if (m.getStatus() != MissionStatus.READY_TO_TURN_IN) {
-            return m.getObjective().kind() == ObjectiveKind.COLLECT_ITEM
-                    ? ActionResult.MISSING_ITEMS
-                    : ignored(p, "TurnIn: mission " + missionId + " is not ready");
+        if (m.getObjective().kind() == ObjectiveKind.COLLECT_ITEM) {
+            if (!takeCollectItems(p, state, m)) return ActionResult.MISSING_ITEMS;
+        } else if (m.getStatus() != MissionStatus.READY_TO_TURN_IN) {
+            return ignored(p, "TurnIn: mission " + missionId + " is not ready");
         }
-        GrantedRewards granted = grantRewards(p, m);
-        ServerMissions.service().turnIn(state, missionId, granted, location(p), p.level().getGameTime(),
-                System.currentTimeMillis());
+        GrantedRewards granted = RewardGranter.grant(p, m);
+        TurnInResult result = ServerMissions.service().turnIn(state, missionId, granted, location(p),
+                p.level().getGameTime(), System.currentTimeMillis());
         ServerMissions.markDirtyAndSync(p);
+        MissionFeedback.turnedIn(p, m, result);
         return ActionResult.OK;
     }
 
-    // TODO(Task 11): replace with the real turn-in effects (remove COLLECT_ITEM items, failing with MISSING_ITEMS;
-    // RewardGranter.grant: XP + loot; toasts and sounds). For now nothing is granted, so the flow is testable.
-    private static GrantedRewards grantRewards(ServerPlayer p, MissionInstance m) {
-        return new GrantedRewards(0, List.of());
+    /**
+     * COLLECT_ITEM: the live inventory decides, not the (up to a second old) tracked progress. Short → nothing is
+     * removed and the progress is corrected; enough → exactly {@code count} items are removed and the mission is READY.
+     */
+    private static boolean takeCollectItems(ServerPlayer p, PlayerMissionState state, MissionInstance m) {
+        String target = m.getObjective().target();
+        int count = m.getObjective().count();
+        if (!CollectSlots.remove(p, target, count)) {
+            ServerMissions.service().setProgress(state, m.getId(), CollectSlots.count(p, target))
+                    .ifPresent(c -> ServerMissions.sendDelta(p, c));
+            return false;
+        }
+        ServerMissions.service().setProgress(state, m.getId(), count);
+        return true;
     }
 
     private static Location location(ServerPlayer p) {

@@ -106,13 +106,7 @@ public final class ObjectiveTrackers {
 
     /** COLLECT_ITEM: sets progress to the matching item count in main inventory + hotbar + offhand (no armor, no container contents). */
     public static void updateCollect(ServerPlayer p) {
-        set(p, ObjectiveKind.COLLECT_ITEM, m -> {
-            int n = 0;
-            for (ItemStack s : p.getInventory().getNonEquipmentItems()) if (TargetMatcher.matchesItem(target(m), s)) n += s.getCount();
-            ItemStack offhand = p.getOffhandItem();
-            if (TargetMatcher.matchesItem(target(m), offhand)) n += offhand.getCount();
-            return n;
-        });
+        set(p, ObjectiveKind.COLLECT_ITEM, m -> CollectSlots.count(p, target(m)));
     }
 
     /** VISIT: biome id/tag at the player's position, or inside a piece of the target structure (see TargetMatcher). */

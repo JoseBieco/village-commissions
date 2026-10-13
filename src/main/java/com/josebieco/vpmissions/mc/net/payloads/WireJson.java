@@ -10,6 +10,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StrictJsonParser;
@@ -46,6 +47,20 @@ final class WireJson {
             VpMissions.LOGGER.warn("Unreadable missions payload: {}", ex.getMessage());
         }
         return out;
+    }
+
+    static String instance(MissionInstance m) {
+        return CoreJson.write(m).toString();
+    }
+
+    /** Empty (with a warning) if the string is not a readable mission. */
+    static Optional<MissionInstance> instance(String json) {
+        try {
+            return Optional.of(CoreJson.readInstance(StrictJsonParser.parse(json).getAsJsonObject()));
+        } catch (RuntimeException ex) {
+            VpMissions.LOGGER.warn("Unreadable mission in payload: {}", ex.getMessage());
+            return Optional.empty();
+        }
     }
 
     static String issuer(Issuer issuer) {

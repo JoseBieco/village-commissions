@@ -11,6 +11,7 @@ import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.registry.VpmBlockEntities;
 import com.josebieco.vpmissions.mc.registry.VpmBlocks;
 import com.josebieco.vpmissions.mc.registry.VpmItems;
+import com.josebieco.vpmissions.mc.service.ExpiryTicker;
 import com.josebieco.vpmissions.mc.service.IssuerInteractions;
 import com.josebieco.vpmissions.mc.track.ObjectiveTrackers;
 import com.mojang.logging.LogUtils;
@@ -39,6 +40,7 @@ public final class VpMissions {
         ObjectiveTrackers.register();
         VpmNetwork.init();
         MissionSync.register();
+        ExpiryTicker.register();
         if (FMLEnvironment.dist.isClient()) ClientPayloadHandler.install(); // client classes only load on the client
 
         context.registerConfig(ModConfig.Type.SERVER, VpmServerConfig.SPEC);

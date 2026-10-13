@@ -52,3 +52,14 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] `kill_boss` (Wither) em servidor com 2 clientes: os dois acertam o Wither nos últimos 30 s e estão perto na morte → ambos recebem progresso; um terceiro jogador a mais de 128 blocos não recebe.
 - [ ] `kill_boss` (Dragão do Fim) em grupo: todos que acertaram o dragão (inclusive por explosão de cristal) e estão no raio recebem crédito no golpe final.
 - [ ] O HUD/delta (Tarefa 14) mostra o progresso atualizado logo após cada evento acima.
+
+## Tarefa 11 — Entrega, recompensas e expiração
+
+- [ ] Entregar uma missão pronta num Quadro: a barra de XP sobe pelo valor da missão em **pontos** (com `xpMultiplier = 2.0` o dobro), os itens aparecem no inventário, ouve-se o som de orbe de XP.
+- [ ] Entregar com o inventário cheio: os itens excedentes caem aos pés do jogador e podem ser pegos na hora (só por ele).
+- [ ] Missão `collect_item` (5 diamantes) com 3 no inventário: "Entregar" mostra a mensagem de itens faltando e nada é removido; com 7 (inclusive na mão secundária) a entrega remove exatamente 5.
+- [ ] Missão de villager: entregar em outro villager é recusado com a mensagem de emissor errado; no próprio villager funciona.
+- [ ] Subir de rank numa entrega: som de desafio concluído (toast de rank na Tarefa 14).
+- [ ] Missão com prazo: avançar com `/time add` até passar o prazo → expira em até 5 s (100 ticks) e some do HUD; dormir não acelera o prazo.
+- [ ] Sair do servidor com uma missão perto do prazo, esperar (outro jogador mantém o mundo rodando) e voltar após o prazo → a missão expira no login e o Diário mostra a data do prazo.
+- [ ] Diário (Tarefa 16): a missão entregue lista as recompensas recebidas, o local (dimensão, coordenadas, bioma) e as datas.
