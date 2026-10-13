@@ -19,13 +19,17 @@ import net.minecraft.network.codec.StreamCodec;
  *                    ({@code TurnInRules.canTurnInAt}), whatever their status: the client enables the READY ones
  *                    from its live mission cache
  * @param lootItems   per offer (same order as the offers), the item ids its loot table can give (R6, preview)
+ * @param refresh     true for the re-send after accept / turn-in / offer_taken (R17, R24): the client only updates a
+ *                    screen already open for this issuer and never opens one; false when the player opens the screen
  */
-public record OpenBoardScreen(String issuerJson, String offersJson, List<UUID> turnInIds, List<List<String>> lootItems) {
+public record OpenBoardScreen(String issuerJson, String offersJson, List<UUID> turnInIds, List<List<String>> lootItems,
+                              boolean refresh) {
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenBoardScreen> STREAM_CODEC = StreamCodec.composite(
             WireJson.LARGE, OpenBoardScreen::issuerJson,
             WireJson.LARGE, OpenBoardScreen::offersJson,
             UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list()), OpenBoardScreen::turnInIds,
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()), OpenBoardScreen::lootItems,
+            ByteBufCodecs.BOOL, OpenBoardScreen::refresh,
             OpenBoardScreen::new);
 
     public OpenBoardScreen {
@@ -34,8 +38,8 @@ public record OpenBoardScreen(String issuerJson, String offersJson, List<UUID> t
     }
 
     public static OpenBoardScreen of(Issuer issuer, List<MissionOffer> offers, List<UUID> turnInIds,
-                                     List<List<String>> lootItems) {
-        return new OpenBoardScreen(WireJson.issuer(issuer), OfferStore.encode(offers), turnInIds, lootItems);
+                                     List<List<String>> lootItems, boolean refresh) {
+        return new OpenBoardScreen(WireJson.issuer(issuer), OfferStore.encode(offers), turnInIds, lootItems, refresh);
     }
 
     public Issuer issuer() {

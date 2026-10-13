@@ -34,7 +34,7 @@ public final class IssuerInteractions {
 
     /** Called by the board block on the server. */
     public static void openBoard(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        sendScreen(player, level, IssuerResolver.board(level, pos));
+        sendScreen(player, level, IssuerResolver.board(level, pos), false);
     }
 
     /**
@@ -48,22 +48,25 @@ public final class IssuerInteractions {
         if (issuer.isEmpty()) return false;
         if (e.getHand() == InteractionHand.MAIN_HAND && !e.getLevel().isClientSide()
                 && e.getEntity() instanceof ServerPlayer player) {
-            sendScreen(player, player.level(), issuer.get());
+            sendScreen(player, player.level(), issuer.get(), false);
         }
         e.setCancellationResult(InteractionResult.SUCCESS);
         return true;
     }
 
-    /** Sends {@link OpenBoardScreen} for this issuer to the player (opening or refreshing the screen). */
-    public static void sendScreen(ServerPlayer player, ServerLevel level, Issuer issuer) {
-        VpmNetwork.sendToPlayer(player, screenFor(player, level, issuer));
+    /**
+     * Sends {@link OpenBoardScreen} for this issuer to the player: {@code refresh = false} opens the screen,
+     * {@code true} only updates it if it is still open for this issuer (R17, R24).
+     */
+    public static void sendScreen(ServerPlayer player, ServerLevel level, Issuer issuer, boolean refresh) {
+        VpmNetwork.sendToPlayer(player, screenFor(player, level, issuer, refresh));
     }
 
     /**
      * The issuer's current offers, the player's active missions that may be turned in here ({@link TurnInRules},
      * whatever their status) and, per offer, the items its loot table can give (R6).
      */
-    public static OpenBoardScreen screenFor(ServerPlayer player, ServerLevel level, Issuer issuer) {
+    public static OpenBoardScreen screenFor(ServerPlayer player, ServerLevel level, Issuer issuer, boolean refresh) {
         List<MissionOffer> offers = OfferStore.offersFor(level, issuer);
         List<UUID> turnIns = new ArrayList<>();
         for (MissionInstance m : ServerMissions.state(player).active()) {
@@ -75,6 +78,6 @@ public final class IssuerInteractions {
         List<List<String>> lootItems = offers.stream()
                 .map(o -> loot.computeIfAbsent(o.reward().lootTable(), t -> LootPreview.possibleItems(level.getServer(), t)))
                 .toList();
-        return OpenBoardScreen.of(issuer, offers, turnIns, lootItems);
+        return OpenBoardScreen.of(issuer, offers, turnIns, lootItems, refresh);
     }
 }

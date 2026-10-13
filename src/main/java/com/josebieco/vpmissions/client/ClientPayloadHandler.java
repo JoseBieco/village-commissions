@@ -49,9 +49,10 @@ public final class ClientPayloadHandler implements ClientPayloadSink {
     public void handle(OpenBoardScreen msg) {
         cache.apply(msg);
         Minecraft mc = Minecraft.getInstance();
-        // R17: a payload for the issuer whose screen is open (after accept / turn-in / offer_taken) refreshes it.
+        // R17/R24: a payload for the issuer whose screen is open refreshes it in place; a refresh re-send (after
+        // accept / turn-in / offer_taken) never opens a screen the player has closed in the meantime.
         if (mc.gui.screen() instanceof MissionBoardScreen open && open.shows(msg)) open.refresh(msg);
-        else mc.gui.setScreen(new MissionBoardScreen(msg, cache));
+        else if (!msg.refresh()) mc.gui.setScreen(new MissionBoardScreen(msg, cache));
     }
 
     @Override

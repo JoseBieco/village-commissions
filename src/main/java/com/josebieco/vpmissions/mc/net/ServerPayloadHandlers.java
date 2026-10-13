@@ -188,7 +188,7 @@ public final class ServerPayloadHandlers {
         if (key != null) p.sendSystemMessage(Component.translatable(key));
         // OFFER_TAKEN too: the losing player's screen must stop showing the taken offer.
         if ((r == ActionResult.OK || r == ActionResult.OFFER_TAKEN) && at != null) {
-            IssuerInteractions.sendScreen(p, p.level(), at.issuer());
+            IssuerInteractions.sendScreen(p, p.level(), at.issuer(), true);
         }
         return r;
     }

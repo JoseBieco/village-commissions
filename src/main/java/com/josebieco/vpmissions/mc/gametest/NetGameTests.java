@@ -18,6 +18,7 @@ import com.josebieco.vpmissions.mc.board.OfferStore;
 import com.josebieco.vpmissions.mc.net.ActionResult;
 import com.josebieco.vpmissions.mc.net.MissionSync;
 import com.josebieco.vpmissions.mc.net.ServerPayloadHandlers;
+import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.net.payloads.AcceptOffer;
 import com.josebieco.vpmissions.mc.net.payloads.CancelMission;
 import com.josebieco.vpmissions.mc.net.payloads.HistoryFilter;
@@ -59,13 +60,24 @@ final class NetGameTests {
 
     private NetGameTests() {}
 
-    /** Brief step 1: at 20 blocks nothing is accepted; at 3 blocks one mission; the same offer again is taken. */
+    /**
+     * Brief step 1: at 20 blocks nothing is accepted; at 3 blocks one mission; the same offer again is taken.
+     * R24: opening sends OpenBoardScreen with refresh=false; the re-sends after OK and OFFER_TAKEN have refresh=true.
+     */
     static void acceptViaHandlerValidates(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos pos = placeBoard(h);
         Issuer issuer = IssuerResolver.board(level, pos);
         ServerPlayer p = h.makeMockServerPlayerInLevel();
+        List<OpenBoardScreen> screens = new ArrayList<>();
+        Runnable stopObserving = VpmNetwork.observeSends((to, msg) -> {
+            if (to == p && msg instanceof OpenBoardScreen screen) screens.add(screen);
+        });
         try {
+            IssuerInteractions.openBoard(p, level, pos);
+            h.assertValueEqual(screens.size(), 1, "screens sent on open");
+            h.assertFalse(screens.get(0).refresh(), "opening is not a refresh");
+
             MissionOffer offer = OfferStore.offersFor(level, issuer).get(0);
             AcceptOffer msg = AcceptOffer.of(issuer, offer.offerId());
 
@@ -76,6 +88,8 @@ final class NetGameTests {
 
             p.setPos(Vec3.atCenterOf(pos).add(3, 0, 0));
             h.assertValueEqual(ServerPayloadHandlers.accept(p, msg), ActionResult.OK, "accept at 3 blocks");
+            h.assertValueEqual(screens.size(), 2, "screen re-sent after accept (refused accept sent none)");
+            h.assertTrue(screens.get(1).refresh(), "re-send after accept is a refresh");
             List<MissionInstance> active = ServerMissions.state(p).active();
             h.assertValueEqual(active.size(), 1, "missions after accept at 3 blocks");
             h.assertValueEqual(active.get(0).getTemplateId(), offer.templateId(), "accepted template");
@@ -83,6 +97,8 @@ final class NetGameTests {
             h.assertFalse(offered(level, issuer, offer.offerId()), "accepted offer left the board");
 
             h.assertValueEqual(ServerPayloadHandlers.accept(p, msg), ActionResult.OFFER_TAKEN, "same offer again");
+            h.assertValueEqual(screens.size(), 3, "screen re-sent after offer_taken");
+            h.assertTrue(screens.get(2).refresh(), "re-send after offer_taken is a refresh");
             h.assertValueEqual(ActionResult.OFFER_TAKEN.messageKey(), "vpmissions.msg.offer_taken", "message key");
             h.assertValueEqual(ServerMissions.state(p).active().size(), 1, "missions after the second accept");
 
@@ -92,6 +108,7 @@ final class NetGameTests {
             h.assertValueEqual(ServerPayloadHandlers.accept(p, AcceptOffer.of(elsewhere, offer.offerId())),
                     ActionResult.IGNORED, "no board at the claimed position");
         } finally {
+            stopObserving.run();
             remove(h, p);
         }
         h.succeed();
@@ -354,13 +371,14 @@ final class NetGameTests {
         h.assertValueEqual(cache.active().size(), 1, "unknown mission in a delta is ignored");
 
         OpenBoardScreen screen = OpenBoardScreen.of(boardIssuer(), List.of(offer), List.of(m.getId()),
-                List.of(List.of("minecraft:bread", "minecraft:emerald")));
+                List.of(List.of("minecraft:bread", "minecraft:emerald")), true);
         cache.apply(roundTrip(h, OpenBoardScreen.STREAM_CODEC, screen));
         OpenBoardScreen got = cache.board().orElseThrow();
         h.assertValueEqual(got.issuer(), boardIssuer(), "screen issuer");
         h.assertValueEqual(got.offers(), List.of(offer), "screen offers");
         h.assertValueEqual(got.turnInIds(), List.of(m.getId()), "screen turn-ins");
         h.assertValueEqual(got.lootItems(), List.of(List.of("minecraft:bread", "minecraft:emerald")), "screen loot");
+        h.assertTrue(got.refresh(), "screen refresh flag (R24)");
 
         cache.apply(roundTrip(h, HistoryPage.STREAM_CODEC, HistoryPage.of(HistoryFilter.COMPLETED, "iron", 1, 21, List.of(m))));
         HistoryPage page = cache.history().orElseThrow();
@@ -417,17 +435,17 @@ final class NetGameTests {
             MissionInstance boardMission = ServerMissions.service().accept(s, offer("minecraft:iron_ore"), board, 0L);
             MissionInstance villagerMission = ServerMissions.service().accept(s, offer("minecraft:iron_ore"), villagerIssuer, 0L);
 
-            OpenBoardScreen atBoard = IssuerInteractions.screenFor(p, level, board);
+            OpenBoardScreen atBoard = IssuerInteractions.screenFor(p, level, board, false);
             h.assertValueEqual(atBoard.issuer(), board, "screen issuer");
             h.assertValueEqual(atBoard.offers(), OfferStore.offersFor(level, board), "screen offers");
             h.assertValueEqual(atBoard.lootItems().size(), atBoard.offers().size(), "one loot list per offer");
             h.assertValueEqual(atBoard.turnInIds(), List.of(boardMission.getId()), "board turn-ins while villager lives");
 
-            OpenBoardScreen atVillager = IssuerInteractions.screenFor(p, level, villagerIssuer);
+            OpenBoardScreen atVillager = IssuerInteractions.screenFor(p, level, villagerIssuer, false);
             h.assertValueEqual(atVillager.turnInIds(), List.of(villagerMission.getId()), "villager turn-ins");
 
             villager.discard();
-            h.assertValueEqual(IssuerInteractions.screenFor(p, level, board).turnInIds(),
+            h.assertValueEqual(IssuerInteractions.screenFor(p, level, board, false).turnInIds(),
                     List.of(boardMission.getId(), villagerMission.getId()), "board turn-ins after the villager is gone");
         } finally {
             remove(h, p);
