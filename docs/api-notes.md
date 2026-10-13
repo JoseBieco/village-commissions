@@ -317,6 +317,17 @@ Minecraft.getInstance().gui.toastManager().addToast(new MissionToast());
 ```
 Cores em `text(...)` são ARGB: use alfa `0xFF` (ex.: `0xFFFFFFFF`), ou `-1` para branco.
 
+**[compilado ✔ Tarefa 13]** Fontes: `client/gui/{Gui,Font}.java`, `screens/Screen.java`, `components/{AbstractWidget,AbstractButton,WidgetTooltipHolder}.java`, `world/item/SpawnEggItem.java`, `network/chat/Component.java`, `util/Util.java`, `core/{Registry,HolderGetter,DefaultedMappedRegistry}.java`, `world/entity/npc/villager/VillagerProfession.java`.
+- Ciclo de vida: `gui.setScreen(s)` chama `old.removed()` e depois `s.added()`; `init()` roda de novo a cada resize (`rebuildWidgets` → `clearWidgets` + `init`), então assinaturas/listeners vão em `added()`/`removed()`, não em `init()`. `Screen.tick()` roda a cada tick do cliente.
+- `Screen.extractBackground` (stratum anterior) → `extractRenderState` (widgets via `super`, depois o seu conteúdo). Telas que não são de container: `isInGameUi()` = false (fundo borrado/menu).
+- Widgets inativos (`active=false`) **mostram** o tooltip (`WidgetTooltipHolder` só olha hover/foco); `mouseClicked` ignora inativos.
+- Sprites vanilla úteis: `widget/button`, `widget/button_highlighted`, `widget/button_disabled` (nine-slice, como `AbstractButton.SPRITES`); `container/slot` (18×18); `container/cartography_table/locked` (cadeado 10×14). `villager.png`: lista à esquerda `x 4..99`, scroller em `x 94, y 18` (barra 139, scroller 6×27, deslocamento 0..113); área direita `x 101..272, y 14..162` é cinza `0xFFC6C6C6` com slots.
+- Texto: `font.split(FormattedText, w)` → linhas `FormattedCharSequence`; `font.substrByWidth(FormattedText, w)` + `Language.getInstance().getVisualOrder(ft)` para cortar numa linha; `font.lineHeight` = 9. Cor do `Style` do componente vence a cor passada a `text(...)`.
+- Itens só de exibição: `g.fakeItem(stack, x, y)`; tooltip vanilla do item: `g.setTooltipForNextFrame(font, stack, x, y)`; várias linhas: `g.setComponentTooltipForNextFrame(font, List<Component>, x, y)`.
+- Nomes traduzidos: item `new ItemStack(item).getHoverName()`; bloco `block.getName()`; entidade `entityType.getDescription()`; bioma `Util.makeDescriptionId("biome", id)` (`biome.ns.path`); profissão `entity.<ns>.villager.<path>`. Com fallback: `Component.translatableWithFallback(key, fallback[, args])`. Posicionais `%2$s` funcionam nas traduções.
+- Ovo de spawn: `SpawnEggItem.byId(EntityType)` → `Optional<Holder<Item>>` (busca por componente `ENTITY_DATA`; filtre `instanceof SpawnEggItem`).
+- Registros: `BuiltInRegistries.X.getOptional(Identifier)` (o defaulted não devolve o default), `registry.get(TagKey)` → `Optional<HolderSet.Named<T>>` (`.stream()` → holders, ordem da tag). No cliente, `mc.level.registryAccess().lookup(Registries.BIOME)` existe (sincronizado, com tags); o registro de **estruturas não é sincronizado** ao cliente.
+
 ## 8. Config
 
 Fontes: `net/minecraftforge/common/ForgeConfigSpec.java`, `fml/event/config/ModConfigEvent.java`; `javap` de `ModLoadingContext`, `ModConfig$Type`.

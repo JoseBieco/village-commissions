@@ -68,3 +68,22 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 
 - [ ] Em um servidor com 2 jogadores (um OP nível 2, outro sem OP): o jogador sem OP não vê nem executa `/vpmissions`; o OP vê o autocomplete de `give <player> <template>` (ids dos modelos carregados) e de `complete <player> <missionId>` (ids das missões ativas do alvo).
 - [ ] `/vpmissions give <player> <template>` ignora limite de vagas/rank; o HUD do alvo mostra a missão na hora. `complete` marca como pronta (o HUD mostra o toast); numa missão `collect_item` sem os itens ela volta a ativa em até 1 s (esperado). `reset` zera HUD/Diário/rank; `rank set` muda o rank mostrado. `refresh <x y z>` num Quadro regenera as ofertas (reabrir o Quadro); fora de um Quadro mostra a mensagem de erro (em pt_br e en_us).
+
+## Tarefa 13 — Tela do Quadro / Villager
+
+- [ ] Clicar com o botão direito num Quadro de Missões → abre a tela no layout da tela de trocas (mesmo tamanho/textura; os slots da direita não aparecem). Título "Mission Board" / "Quadro de Missões"; rótulo "Missions" / "Missões" sobre a lista.
+- [ ] Interagir (agachado, conforme a Tarefa 8) com um villager com profissão → mesma tela; título = nome customizado do villager ou a profissão (ex.: "Armorer" / "Armeiro").
+- [ ] Lista à esquerda: ícone do alvo + nome na cor do tier (Comum branco, Incomum verde, Raro aqua, Épico roxo claro, Lendário dourado). Ícones: item/bloco = o próprio; entidade = ovo de spawn (Dragão/Wither sem ovo = crânio de esqueleto); bioma = bússola; estrutura = mapa preenchido; tag = primeiro item da tag.
+- [ ] Passar o mouse numa oferta → tooltip com descrição ("Mine 16 × Iron Ore" / "Minerar 16 × Minério de Ferro") e tier.
+- [ ] Painel direito: descrição, tier colorido, prazo em dias ("Deadline: 2 days" / "Prazo: 2 dias"; "No time limit" / "Sem prazo" quando 0), XP, "Possible rewards:" com a grade de itens; tooltip vanilla do item ao passar o mouse nos slots.
+- [ ] Oferta com rank acima do jogador (ex.: `/vpmissions rank set` baixo + quadro com oferta rara): cadeado vanilla na linha, tooltip e linha vermelha "Requires rank …" / "Requer o rank …"; botão Aceitar desabilitado com o mesmo tooltip.
+- [ ] Com todas as vagas ocupadas: Aceitar desabilitado com tooltip "You have no free mission slot…" / "Você não tem vaga…".
+- [ ] Aceitar uma oferta → a oferta some da lista **sem fechar nem piscar a tela** (refresh R17), a seleção passa para a oferta seguinte e a rolagem se mantém.
+- [ ] Dois jogadores (runServer + 2 clientes) com a mesma tela aberta: o primeiro aceita → o segundo, ao clicar Aceitar, recebe "This offer is no longer available." e a oferta some da tela dele.
+- [ ] Seção "Turn in" / "Entregar" no fim da lista com as missões entregáveis neste emissor (verde = pronta; cinza = em andamento). Selecionar uma pronta → Entregar habilitado; clicar → a missão sai da seção e a recompensa chega. Em andamento → Entregar desabilitado com tooltip "Not ready yet (x/y)" / "Ainda não está pronta (x/y)".
+- [ ] Missão de villager cujo villager morreu: aparece na seção Entregar de um Quadro com a nota "Its villager can't be found…" / "O villager dela não foi encontrado…".
+- [ ] Missão de coleta: largar os itens com a tela aberta (Q no inventário antes) → a linha fica cinza e Entregar desabilita quando o servidor sincroniza.
+- [ ] Mais de 7 linhas (quadro com `boardOfferCount` alto + missões a entregar): rolagem pela roda do mouse e arrastando o scroller vanilla.
+- [ ] Quadro sem ofertas e sem missões a entregar → "No missions available right now." / "Nenhuma missão disponível no momento.".
+- [ ] GUI scale 1, 2, 3, 4 e Auto, e redimensionar a janela com a tela aberta: tudo dentro da textura, textos sem sobrepor botões/slots, seleção mantida.
+- [ ] Repetir a verificação de textos com o idioma em en_us e em pt_br (nenhuma chave crua `vpmissions.*` visível).
