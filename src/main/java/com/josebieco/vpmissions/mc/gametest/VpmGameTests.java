@@ -69,6 +69,8 @@ public final class VpmGameTests {
             TEST_FUNCTIONS.register("board_offers_persist", () -> BoardGameTests::boardOffersPersist);
     public static final RegistryObject<Consumer<GameTestHelper>> SHIFT_CLICK_VILLAGER_OPENS_MISSIONS =
             TEST_FUNCTIONS.register("shift_click_villager_opens_missions", () -> BoardGameTests::shiftClickVillagerOpensMissions);
+    public static final RegistryObject<Consumer<GameTestHelper>> REPLACED_BOARD_GETS_FRESH_OFFERS =
+            TEST_FUNCTIONS.register("replaced_board_gets_fresh_offers", () -> BoardGameTests::replacedBoardGetsFreshOffers);
     public static final RegistryObject<Consumer<GameTestHelper>> BOARD_CONTENT_LOADED =
             TEST_FUNCTIONS.register("board_content_loaded", () -> BoardGameTests::boardContentLoaded);
     public static final RegistryObject<Consumer<GameTestHelper>> WALL_BOARD_NEEDS_SUPPORT =

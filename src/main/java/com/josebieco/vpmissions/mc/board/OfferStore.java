@@ -96,7 +96,8 @@ public final class OfferStore {
         if (!issuer.dimension().equals(l.dimension().identifier().toString())) return null;
         BlockPos pos = BlockPos.of(issuer.packedPos());
         if (!l.isLoaded(pos) || !(l.getBlockEntity(pos) instanceof MissionBoardBlockEntity board)) return null;
-        return new Resolved(board, OfferSource.BOARD, null, 0, VpmServerConfig.BOARD_OFFER_COUNT.get(), pos.asLong());
+        return new Resolved(board, OfferSource.BOARD, null, 0, VpmServerConfig.BOARD_OFFER_COUNT.get(),
+                pos.asLong() ^ board.salt()); // R14: placement salt, so a replaced board gets fresh offers
     }
 
     /** Uses the live villager (profession and level now), so a villager that lost its job has no offers. */

@@ -65,6 +65,26 @@ final class BoardGameTests {
         h.succeed();
     }
 
+    /** R14: breaking and placing the board again at the same position, same cycle, gives fresh offers. */
+    static void replacedBoardGetsFreshOffers(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos pos = placeBoard(h);
+        Issuer issuer = IssuerResolver.board(level, pos);
+        List<MissionOffer> first = OfferStore.offersFor(level, issuer);
+        h.assertFalse(first.isEmpty(), "board has offers");
+        h.assertValueEqual(OfferStore.offersFor(level, issuer), first, "same block entity, same cycle: stable offers");
+        long cycle = board(h, pos).cycle();
+
+        h.setBlock(REL, Blocks.AIR);
+        placeBoard(h);
+        List<MissionOffer> replaced = OfferStore.offersFor(level, issuer);
+        h.assertValueEqual(board(h, pos).cycle(), cycle, "still the same cycle");
+        h.assertValueEqual(replaced.size(), first.size(), "replaced board offer count");
+        Set<UUID> firstIds = first.stream().map(MissionOffer::offerId).collect(Collectors.toSet());
+        h.assertTrue(replaced.stream().noneMatch(o -> firstIds.contains(o.offerId())), "replaced board has fresh offers");
+        h.succeed();
+    }
+
     /** Advancing gameTime by 2 days (offerRefreshDays default) moves to the next cycle and regenerates the offers. */
     static void boardOffersRefreshNextCycle(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -160,6 +180,7 @@ final class BoardGameTests {
         copy.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
         h.assertValueEqual(copy.offers(), original.offers(), "offers after reload");
         h.assertValueEqual(copy.cycle(), original.cycle(), "cycle after reload");
+        h.assertValueEqual(copy.salt(), original.salt(), "salt after reload");
         h.assertValueEqual(copy.offers().size(), offers.size() - 1, "taken offer stays taken after reload");
         h.succeed();
     }
