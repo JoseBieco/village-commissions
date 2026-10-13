@@ -87,6 +87,10 @@ public final class VpmGameTests {
             TEST_FUNCTIONS.register("history_query_filters_and_searches", () -> NetGameTests::historyQueryFiltersAndSearches);
     public static final RegistryObject<Consumer<GameTestHelper>> DELTAS_BATCHED_PER_TICK =
             TEST_FUNCTIONS.register("deltas_batched_per_tick", () -> NetGameTests::deltasBatchedPerTick);
+    public static final RegistryObject<Consumer<GameTestHelper>> FULL_SYNC_PRUNES_QUEUED_DELTAS =
+            TEST_FUNCTIONS.register("full_sync_prunes_queued_deltas", () -> NetGameTests::fullSyncPrunesQueuedDeltas);
+    public static final RegistryObject<Consumer<GameTestHelper>> ACCEPT_RANK_TOO_LOW_KEEPS_OFFER =
+            TEST_FUNCTIONS.register("accept_rank_too_low_keeps_offer", () -> NetGameTests::acceptRankTooLowKeepsOffer);
     public static final RegistryObject<Consumer<GameTestHelper>> PAYLOADS_ROUND_TRIP_INTO_CACHE =
             TEST_FUNCTIONS.register("payloads_round_trip_into_cache", () -> NetGameTests::payloadsRoundTripIntoCache);
     public static final RegistryObject<Consumer<GameTestHelper>> LOOT_PREVIEW_LISTS_ITEMS =

@@ -165,11 +165,14 @@ public final class ServerPayloadHandlers {
         return ActionResult.IGNORED;
     }
 
-    /** Sends the failure message, or refreshes the open issuer screen after a success. */
+    /** Sends the failure message; refreshes the open issuer screen after a success or a lost offer. */
     private static ActionResult finish(ServerPlayer p, ActionResult r, @Nullable Located at) {
         String key = r.messageKey();
         if (key != null) p.sendSystemMessage(Component.translatable(key));
-        if (r == ActionResult.OK && at != null) IssuerInteractions.sendScreen(p, p.level(), at.issuer());
+        // OFFER_TAKEN too: the losing player's screen must stop showing the taken offer.
+        if ((r == ActionResult.OK || r == ActionResult.OFFER_TAKEN) && at != null) {
+            IssuerInteractions.sendScreen(p, p.level(), at.issuer());
+        }
         return r;
     }
 }

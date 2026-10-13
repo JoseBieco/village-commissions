@@ -15,8 +15,10 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The journal's history pages: status filter, then a text search on the objective target, then pages of
- * {@link HistoryPage#PAGE_SIZE}. Ruling R8: the search is case-insensitive and matches the target id or its en_us
- * name (the server's {@link Language} is en_us), so "iron ore" finds {@code minecraft:iron_ore}.
+ * {@link HistoryPage#PAGE_SIZE}. Ruling R8': the search is case-insensitive and matches the target id or its name in
+ * the server's current {@link Language}: en_us on a dedicated server, the host's selected client language on an
+ * integrated server (LanguageManager injects it into the shared JVM). So "iron ore" finds {@code minecraft:iron_ore}
+ * on an English server.
  */
 public final class HistoryQuery {
     private HistoryQuery() {}
@@ -45,7 +47,7 @@ public final class HistoryQuery {
         return false;
     }
 
-    /** The target as written ("ns:path" or "#ns:tag") plus every en_us name it has as an item, block, entity or biome. */
+    /** The target as written ("ns:path" or "#ns:tag") plus every name (current Language) it has as an item, block, entity or biome. */
     private static List<String> searchableNames(String target) {
         List<String> names = new ArrayList<>();
         names.add(target);

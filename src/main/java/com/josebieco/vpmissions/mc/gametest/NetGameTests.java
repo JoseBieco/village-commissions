@@ -13,6 +13,7 @@ import com.josebieco.vpmissions.core.model.RewardSpec;
 import com.josebieco.vpmissions.core.model.Tier;
 import com.josebieco.vpmissions.core.state.PlayerMissionState;
 import com.josebieco.vpmissions.core.state.ProgressChange;
+import com.josebieco.vpmissions.mc.board.MissionBoardBlockEntity;
 import com.josebieco.vpmissions.mc.board.OfferStore;
 import com.josebieco.vpmissions.mc.net.ActionResult;
 import com.josebieco.vpmissions.mc.net.MissionSync;
@@ -237,26 +238,94 @@ final class NetGameTests {
     /** Deltas are merged per mission and sent at most once per tick (flushed at the end of the server tick). */
     static void deltasBatchedPerTick(GameTestHelper h) {
         ServerPlayer p = h.makeMockServerPlayerInLevel();
-        UUID m1 = UUID.randomUUID();
-        UUID m2 = UUID.randomUUID();
-        MissionSync.queue(p, new ProgressChange(m1, 3, MissionStatus.ACTIVE, false));
-        MissionSync.queue(p, new ProgressChange(m2, 1, MissionStatus.ACTIVE, false));
-        MissionSync.queue(p, new ProgressChange(m1, 16, MissionStatus.READY_TO_TURN_IN, true));
-        MissionSync.queue(p, new ProgressChange(m1, 16, MissionStatus.READY_TO_TURN_IN, false));
-        List<MissionDelta.Change> pending = MissionSync.pending(p.getUUID());
-        h.assertValueEqual(pending, List.of(
-                new MissionDelta.Change(m1, 16, MissionStatus.READY_TO_TURN_IN, true),
-                new MissionDelta.Change(m2, 1, MissionStatus.ACTIVE, false)), "merged pending changes");
-        MissionSync.flush(h.getLevel().getServer());
-        h.assertValueEqual(MissionSync.pending(p.getUUID()), List.of(), "pending after flush");
+        boolean handedOver = false;
+        try {
+            UUID m1 = UUID.randomUUID();
+            UUID m2 = UUID.randomUUID();
+            MissionSync.queue(p, new ProgressChange(m1, 3, MissionStatus.ACTIVE, false));
+            MissionSync.queue(p, new ProgressChange(m2, 1, MissionStatus.ACTIVE, false));
+            MissionSync.queue(p, new ProgressChange(m1, 16, MissionStatus.READY_TO_TURN_IN, true));
+            MissionSync.queue(p, new ProgressChange(m1, 16, MissionStatus.READY_TO_TURN_IN, false));
+            List<MissionDelta.Change> pending = MissionSync.pending(p.getUUID());
+            h.assertValueEqual(pending, List.of(
+                    new MissionDelta.Change(m1, 16, MissionStatus.READY_TO_TURN_IN, true),
+                    new MissionDelta.Change(m2, 1, MissionStatus.ACTIVE, false)), "merged pending changes");
+            MissionSync.flush(h.getLevel().getServer());
+            h.assertValueEqual(MissionSync.pending(p.getUUID()), List.of(), "pending after flush");
 
-        ServerMissions.sendDelta(p, new ProgressChange(m2, 2, MissionStatus.ACTIVE, false));
-        h.assertValueEqual(MissionSync.pending(p.getUUID()).size(), 1, "sendDelta queues");
-        h.runAfterDelay(2, () -> {
-            h.assertValueEqual(MissionSync.pending(p.getUUID()), List.of(), "flushed by the server tick");
+            ServerMissions.sendDelta(p, new ProgressChange(m2, 2, MissionStatus.ACTIVE, false));
+            h.assertValueEqual(MissionSync.pending(p.getUUID()).size(), 1, "sendDelta queues");
+            handedOver = true;
+            h.runAfterDelay(2, () -> {
+                try {
+                    h.assertValueEqual(MissionSync.pending(p.getUUID()), List.of(), "flushed by the server tick");
+                } finally {
+                    remove(h, p);
+                }
+                h.succeed();
+            });
+        } finally {
+            if (!handedOver) remove(h, p);
+        }
+    }
+
+    /**
+     * A full sync drops the queued deltas: nothing for missions no longer active, no stale values; a queued status
+     * change of a still-active mission is kept with its current values (R7 READY toast).
+     */
+    static void fullSyncPrunesQueuedDeltas(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        try {
+            PlayerMissionState s = ServerMissions.state(p);
+            MissionInstance ready = ServerMissions.service().accept(s, offer("minecraft:iron_ore"), boardIssuer(), 0L);
+            MissionInstance plain = ServerMissions.service().accept(s, offer("minecraft:iron_ore"), boardIssuer(), 0L);
+            UUID gone = UUID.randomUUID();
+            MissionSync.queue(p, new ProgressChange(ready.getId(), 10, MissionStatus.ACTIVE, false));
+            MissionSync.queue(p, new ProgressChange(ready.getId(), 16, MissionStatus.READY_TO_TURN_IN, true));
+            MissionSync.queue(p, new ProgressChange(gone, 1, MissionStatus.READY_TO_TURN_IN, true));
+            MissionSync.queue(p, new ProgressChange(plain.getId(), 4, MissionStatus.ACTIVE, false));
+            ServerMissions.service().addProgress(s, ready.getId(), 16); // current state: READY, progress 16
+            ServerMissions.service().addProgress(s, plain.getId(), 6);
+
+            ServerMissions.markDirtyAndSync(p);
+            h.assertValueEqual(MissionSync.pending(p.getUUID()), List.of(
+                    new MissionDelta.Change(ready.getId(), 16, MissionStatus.READY_TO_TURN_IN, true)),
+                    "pending after a full sync");
+            MissionSync.flush(h.getLevel().getServer());
+            MissionSync.full(p);
+            h.assertValueEqual(MissionSync.pending(p.getUUID()), List.of(), "nothing queued, nothing kept");
+        } finally {
             remove(h, p);
-            h.succeed();
-        });
+        }
+        h.succeed();
+    }
+
+    /** RANK_TOO_LOW: a novice cannot take an apprentice offer, and the offer is not consumed. */
+    static void acceptRankTooLowKeepsOffer(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos pos = placeBoard(h);
+        Issuer issuer = IssuerResolver.board(level, pos);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        try {
+            OfferStore.offersFor(level, issuer); // fixes the current cycle
+            if (!(level.getBlockEntity(pos) instanceof MissionBoardBlockEntity board)) {
+                throw new IllegalStateException("no mission board block entity");
+            }
+            MissionOffer high = new MissionOffer(UUID.randomUUID(), "vpmissions:test_mine_iron",
+                    new ObjectiveSpec(ObjectiveKind.MINE_BLOCK, "minecraft:iron_ore", 16), Tier.UNCOMMON,
+                    new RewardSpec(200, "vpmissions:rewards/uncommon"), 72000L, Rank.APPRENTICE);
+            board.set(List.of(high), board.cycle());
+            p.setPos(Vec3.atCenterOf(pos).add(2, 0, 0));
+
+            h.assertValueEqual(ServerPayloadHandlers.accept(p, AcceptOffer.of(issuer, high.offerId())),
+                    ActionResult.RANK_TOO_LOW, "novice accepts an apprentice offer");
+            h.assertValueEqual(ActionResult.RANK_TOO_LOW.messageKey(), "vpmissions.msg.rank_too_low", "message key");
+            h.assertValueEqual(ServerMissions.state(p).active().size(), 0, "missions after a refused accept");
+            h.assertTrue(offered(level, issuer, high.offerId()), "offer not consumed");
+        } finally {
+            remove(h, p);
+        }
+        h.succeed();
     }
 
     /** Every payload survives its stream codec; the S→C ones update the client cache and notify listeners. */

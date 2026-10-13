@@ -1,5 +1,6 @@
 package com.josebieco.vpmissions.mc.net;
 
+import com.josebieco.vpmissions.core.model.MissionInstance;
 import com.josebieco.vpmissions.core.state.PlayerMissionState;
 import com.josebieco.vpmissions.core.state.ProgressChange;
 import com.josebieco.vpmissions.mc.net.payloads.MissionDelta;
@@ -36,9 +37,25 @@ public final class MissionSync {
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(e -> PENDING.remove(e.getEntity().getUUID()));
     }
 
-    /** Sends the player's active missions and rank points. */
+    /**
+     * Sends the player's active missions and rank points, and drops the player's queued deltas: none may name a
+     * mission the client no longer has (turned in, cancelled, expired) or carry values older than this sync. A queued
+     * status change of a still-active mission is kept, rewritten to its current progress/status, so the READY toast
+     * (R7) is not lost when a full sync happens in the same tick.
+     */
     public static void full(ServerPlayer p) {
         PlayerMissionState state = ServerMissions.state(p);
+        LinkedHashMap<UUID, MissionDelta.Change> queued = PENDING.remove(p.getUUID());
+        if (queued != null) {
+            LinkedHashMap<UUID, MissionDelta.Change> kept = new LinkedHashMap<>();
+            for (MissionInstance m : state.active()) {
+                MissionDelta.Change c = queued.get(m.getId());
+                if (c != null && c.statusChanged()) {
+                    kept.put(m.getId(), new MissionDelta.Change(m.getId(), m.getProgress(), m.getStatus(), true));
+                }
+            }
+            if (!kept.isEmpty()) PENDING.put(p.getUUID(), kept);
+        }
         VpmNetwork.sendToPlayer(p, SyncActiveMissions.of(state.active()));
         VpmNetwork.sendToPlayer(p, new SyncRank(state.rankPoints()));
     }
