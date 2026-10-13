@@ -1,7 +1,7 @@
 package com.josebieco.vpmissions.mc.registry;
 
 import com.josebieco.vpmissions.VpMissions;
-import com.josebieco.vpmissions.mc.block.MissionBoardBlockEntity;
+import com.josebieco.vpmissions.mc.board.MissionBoardBlockEntity;
 import java.util.Set;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.DeferredRegister;

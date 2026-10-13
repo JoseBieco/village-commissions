@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "B": "minecraft:book",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "PPP",
+    "WBW",
+    "WWW"
+  ],
+  "result": {
+    "id": "vpmissions:mission_board"
+  }
+}

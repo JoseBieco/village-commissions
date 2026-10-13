@@ -8,6 +8,7 @@ import com.josebieco.vpmissions.mc.gametest.VpmGameTests;
 import com.josebieco.vpmissions.mc.registry.VpmBlockEntities;
 import com.josebieco.vpmissions.mc.registry.VpmBlocks;
 import com.josebieco.vpmissions.mc.registry.VpmItems;
+import com.josebieco.vpmissions.mc.service.IssuerInteractions;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
@@ -29,6 +30,7 @@ public final class VpMissions {
         VpmGameTests.TEST_FUNCTIONS.register(modBus);
         MissionTemplateLoader.register();
         Attachments.register();
+        IssuerInteractions.register();
 
         context.registerConfig(ModConfig.Type.SERVER, VpmServerConfig.SPEC);
         context.registerConfig(ModConfig.Type.CLIENT, VpmClientConfig.SPEC);

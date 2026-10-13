@@ -20,3 +20,14 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] Com uma missão ativa (via `ServerMissions`; comando `/vpmissions give` chega na Tarefa 15), entrar no End, derrotar/pular e voltar pelo portal de saída → as missões ativas, o histórico e o rank continuam lá. (O caminho de código `respawn(..., true, CHANGED_DIMENSION)` já é coberto pelo GameTest `state_survives_death`.)
 - [ ] Sair e entrar de novo no mundo → as missões ativas continuam lá (persistência em disco da capability do jogador).
 - [ ] `/reload` com um modelo inválido num datapack → log `WARN` "Ignoring mission template <id> from <arquivo> ...: <motivo>" e os demais modelos continuam carregados.
+
+## Tarefa 8 — Quadro de Missões e ofertas
+
+- [ ] Craftar o Quadro pela receita `PPP / WBW / WWW` (papel, livro, qualquer tábua) na mesa de trabalho.
+- [ ] Colocar o Quadro na parede (clicando na lateral de um bloco): fica encostado, frente com os papéis voltada para o jogador; nas 4 direções.
+- [ ] Colocar o Quadro no chão (clicando no topo de um bloco): fica em pé com os pés, frente voltada para o jogador.
+- [ ] Quebrar o bloco de apoio (parede ou chão) → o Quadro cai como item. Quebrar com machado é mais rápido e dropa o item.
+- [ ] Textura (madeira + papéis) aparece no bloco, no item (inventário/mão) e nas partículas; nome correto em en_us e pt_br.
+- [ ] Clique direito no Quadro: nenhum erro/crash (a tela chega na Tarefa 9).
+- [ ] Villager com profissão: clique normal abre as trocas; Shift + clique direito NÃO abre as trocas (tela de missões na Tarefa 9). Nitwit/desempregado/filhote com Shift + clique: comportamento vanilla.
+

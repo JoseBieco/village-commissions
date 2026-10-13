@@ -55,6 +55,24 @@ public final class VpmGameTests {
             TEST_FUNCTIONS.register("villager_offers_round_trip", () -> VpmGameTests::villagerOffersRoundTrip);
     public static final RegistryObject<Consumer<GameTestHelper>> PLACED_BLOCKS_ROUND_TRIP =
             TEST_FUNCTIONS.register("placed_blocks_round_trip", () -> VpmGameTests::placedBlocksRoundTrip);
+    public static final RegistryObject<Consumer<GameTestHelper>> BOARD_OFFERS_STABLE_WITHIN_CYCLE =
+            TEST_FUNCTIONS.register("board_offers_stable_within_cycle", () -> BoardGameTests::boardOffersStableWithinCycle);
+    public static final RegistryObject<Consumer<GameTestHelper>> BOARD_OFFERS_REFRESH_NEXT_CYCLE =
+            TEST_FUNCTIONS.register("board_offers_refresh_next_cycle", () -> BoardGameTests::boardOffersRefreshNextCycle);
+    public static final RegistryObject<Consumer<GameTestHelper>> TAKE_IS_ATOMIC =
+            TEST_FUNCTIONS.register("take_is_atomic", () -> BoardGameTests::takeIsAtomic);
+    public static final RegistryObject<Consumer<GameTestHelper>> NITWIT_HAS_NO_OFFERS =
+            TEST_FUNCTIONS.register("nitwit_has_no_offers", () -> BoardGameTests::nitwitHasNoOffers);
+    public static final RegistryObject<Consumer<GameTestHelper>> VILLAGER_OFFER_SLOTS =
+            TEST_FUNCTIONS.register("villager_offer_slots", () -> BoardGameTests::villagerOfferSlots);
+    public static final RegistryObject<Consumer<GameTestHelper>> BOARD_OFFERS_PERSIST =
+            TEST_FUNCTIONS.register("board_offers_persist", () -> BoardGameTests::boardOffersPersist);
+    public static final RegistryObject<Consumer<GameTestHelper>> SHIFT_CLICK_VILLAGER_OPENS_MISSIONS =
+            TEST_FUNCTIONS.register("shift_click_villager_opens_missions", () -> BoardGameTests::shiftClickVillagerOpensMissions);
+    public static final RegistryObject<Consumer<GameTestHelper>> BOARD_CONTENT_LOADED =
+            TEST_FUNCTIONS.register("board_content_loaded", () -> BoardGameTests::boardContentLoaded);
+    public static final RegistryObject<Consumer<GameTestHelper>> WALL_BOARD_NEEDS_SUPPORT =
+            TEST_FUNCTIONS.register("wall_board_needs_support", () -> BoardGameTests::wallBoardNeedsSupport);
 
     private VpmGameTests() {}
 

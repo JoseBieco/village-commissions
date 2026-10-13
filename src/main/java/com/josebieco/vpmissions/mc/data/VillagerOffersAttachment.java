@@ -1,14 +1,10 @@
 package com.josebieco.vpmissions.mc.data;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.josebieco.vpmissions.VpMissions;
-import com.josebieco.vpmissions.core.json.CoreJson;
 import com.josebieco.vpmissions.core.model.MissionOffer;
-import java.util.ArrayList;
+import com.josebieco.vpmissions.mc.board.OfferStore;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.StrictJsonParser;
 import net.minecraftforge.common.capabilities.AutoRegisterCapability;
 
 /**
@@ -17,7 +13,7 @@ import net.minecraftforge.common.capabilities.AutoRegisterCapability;
  * cycle reset to {@link #NO_CYCLE}, so they are regenerated (offers are derived data, unlike player state).
  */
 @AutoRegisterCapability
-public final class VillagerOffersAttachment {
+public final class VillagerOffersAttachment implements OfferStore.Holder {
     public static final long NO_CYCLE = -1L;
     private static final String KEY_OFFERS = "offers";
     private static final String KEY_CYCLE = "cycle";
@@ -25,10 +21,13 @@ public final class VillagerOffersAttachment {
     private List<MissionOffer> offers = List.of();
     private long cycle = NO_CYCLE;
 
+    @Override
     public List<MissionOffer> offers() { return offers; }
 
+    @Override
     public long cycle() { return cycle; }
 
+    @Override
     public void set(List<MissionOffer> offers, long cycle) {
         this.offers = List.copyOf(offers);
         this.cycle = cycle;
@@ -36,9 +35,7 @@ public final class VillagerOffersAttachment {
 
     public CompoundTag serialize() {
         CompoundTag tag = new CompoundTag();
-        JsonArray array = new JsonArray();
-        for (MissionOffer o : offers) array.add(CoreJson.write(o));
-        tag.putString(KEY_OFFERS, array.toString());
+        tag.putString(KEY_OFFERS, OfferStore.encode(offers));
         tag.putLong(KEY_CYCLE, cycle);
         return tag;
     }
@@ -49,9 +46,7 @@ public final class VillagerOffersAttachment {
         String raw = tag.getString(KEY_OFFERS).orElse(null);
         if (raw == null) return;
         try {
-            List<MissionOffer> read = new ArrayList<>();
-            for (JsonElement e : StrictJsonParser.parse(raw).getAsJsonArray()) read.add(CoreJson.readOffer(e.getAsJsonObject()));
-            offers = List.copyOf(read);
+            offers = OfferStore.decode(raw);
             cycle = tag.getLongOr(KEY_CYCLE, NO_CYCLE);
         } catch (RuntimeException e) {
             VpMissions.LOGGER.warn("Unreadable villager mission offers ({}); they will be regenerated", e.getMessage());

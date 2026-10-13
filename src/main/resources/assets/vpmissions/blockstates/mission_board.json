@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "face=floor,facing=north": {
+      "model": "vpmissions:block/mission_board_floor"
+    },
+    "face=floor,facing=east": {
+      "model": "vpmissions:block/mission_board_floor",
+      "y": 90
+    },
+    "face=floor,facing=south": {
+      "model": "vpmissions:block/mission_board_floor",
+      "y": 180
+    },
+    "face=floor,facing=west": {
+      "model": "vpmissions:block/mission_board_floor",
+      "y": 270
+    },
+    "face=wall,facing=north": {
+      "model": "vpmissions:block/mission_board"
+    },
+    "face=wall,facing=east": {
+      "model": "vpmissions:block/mission_board",
+      "y": 90
+    },
+    "face=wall,facing=south": {
+      "model": "vpmissions:block/mission_board",
+      "y": 180
+    },
+    "face=wall,facing=west": {
+      "model": "vpmissions:block/mission_board",
+      "y": 270
+    }
+  }
+}

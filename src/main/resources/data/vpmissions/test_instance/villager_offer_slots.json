@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "vpmissions:villager_offer_slots",
+  "environment": "minecraft:default",
+  "structure": "vpmissions:empty3x3x3",
+  "max_ticks": 100
+}
