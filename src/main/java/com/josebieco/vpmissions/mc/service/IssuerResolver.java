@@ -2,6 +2,7 @@ package com.josebieco.vpmissions.mc.service;
 
 import com.josebieco.vpmissions.core.model.Issuer;
 import com.josebieco.vpmissions.core.model.IssuerType;
+import com.josebieco.vpmissions.core.model.MissionInstance;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -41,6 +42,12 @@ public final class IssuerResolver {
     /** True if a villager with this uuid is loaded (in any dimension) and alive. */
     public static boolean villagerReachable(ServerLevel l, UUID uuid) {
         return l.getEntityInAnyDimension(uuid) instanceof Villager v && v.isAlive();
+    }
+
+    /** True if the mission was given by a villager that is still loaded and alive (input of TurnInRules). */
+    public static boolean originalVillagerReachable(ServerLevel l, MissionInstance m) {
+        UUID uuid = m.getIssuer().villagerUuid();
+        return m.getIssuer().type() == IssuerType.VILLAGER && uuid != null && villagerReachable(l, uuid);
     }
 
     private static String dimension(Level l) {

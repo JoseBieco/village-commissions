@@ -225,6 +225,16 @@ CHANNEL.send(new SyncMsg(id, 3), PacketDistributor.PLAYER.with(serverPlayer)); /
 CHANNEL.send(new AcceptMsg(pos, 0), PacketDistributor.SERVER.noArg());          // C→S
 ```
 
+**[runtime ✔ Tarefa 9]** Fontes: `network/codec/{ByteBufCodecs,StreamCodec}.java`, `core/UUIDUtil.java`, `network/RegistryFriendlyByteBuf.java`, `common/ForgeHooks.java:1320`, `network/simple/SimpleFlow.java`, `gametest/framework/GameTestHelper.java:396`, `client/event/ClientPlayerNetworkEvent.java`; `javap` de `FMLEnvironment`, `Dist`.
+- `ByteBufCodecs.STRING_UTF8` limita a **32 767** caracteres; para JSON grande use `ByteBufCodecs.stringUtf8(max)`.
+- Listas: `codec.apply(ByteBufCodecs.list())` (aninhável: `STRING_UTF8.apply(list()).apply(list())`). Enum: `ByteBufCodecs.idMapper(i -> E.values()[i], E::ordinal)`. `UUIDUtil.STREAM_CODEC`, `ByteBufCodecs.VAR_INT/BOOL`. `StreamCodec.composite(...)` com 1–5 pares usado na Tarefa 9.
+- `addMain` também vale no cliente: `ForgeHooks.enqueuePacket` agenda na thread principal do lado lógico do contexto.
+- Teste de codec sem rede: `new RegistryFriendlyByteBuf(Unpooled.buffer(), registryAccess)`, `codec.encode(buf, v)`, `codec.decode(buf)`, `buf.release()`.
+- `makeMockServerPlayerInLevel()` tem uma `Connection` real sobre `EmbeddedChannel`: `CHANNEL.send(msg, PLAYER.with(mock))` e `sendSystemMessage` funcionam sem erro em GameTest.
+- Lado: `net.minecraftforge.fml.loading.FMLEnvironment.dist` (`Dist.CLIENT` / `DEDICATED_SERVER`; `isClient()`). Instalar o receptor de cliente só com `if (FMLEnvironment.dist.isClient())` no construtor do mod.
+- Fim de sessão no cliente: `ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(e -> ...)` (classe só de cliente).
+- Outros: `level.getEntity(UUID)` (só a dimensão do nível); `server.getPlayerList().getPlayer(UUID)` (objeto atual, muda no respawn); `serverPlayer.sendSystemMessage(Component)`; `entity.setPos(Vec3)`; `Vec3.atCenterOf(pos)`, `distanceToSqr(Vec3)`; `level.getBiome(pos).unwrapKey()`.
+
 ## 6. Camadas de HUD
 
 Fontes: `net/minecraftforge/client/event/AddGuiOverlayLayersEvent.java`, `client/gui/overlay/{ForgeLayeredDraw,ForgeLayer}.java`, `net/minecraft/client/gui/{Hud,Gui}.java`, `client/gui/components/debug/DebugScreenEntryList.java`, `client/Options.java`.
@@ -435,6 +445,10 @@ public static List<ItemStack> rollLoot(ServerPlayer player, Identifier tableId) 
     return table.getRandomItems(params);
 }
 ```
+
+**Prévia dos itens possíveis [runtime ✔ Tarefa 9]** (fontes `LootTable.java:37`, `LootPool.java:30`, `entries/{LootPoolEntries,LootItem,TagEntry,NestedLootTable}.java`): `LootTable.pools` e as entradas são privados. Caminho público: re-encodar a tabela carregada com `LootTable.DIRECT_CODEC.encodeStart(server.registryAccess().createSerializationContext(JsonOps.INSTANCE), table)` e percorrer o JSON. Tipos de entrada: `minecraft:item` (`"name"`), `minecraft:tag` (`"items"`: `"#ns:tag"`, id ou lista), `minecraft:loot_table` (`"value"`: id de outra tabela, `#tag` ou tabela inline), além de `empty`, `dynamic`, `slots`, `alternatives`, `sequence`, `group` (os compostos têm `"children"`). Tag de item → `BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id))`. Implementado em `mc/service/LootPreview`. Vanilla para testes: `minecraft:gameplay/fishing` (aninha `.../fish`, `.../junk`, `.../treasure`).
+
+**Nomes traduzidos no servidor (R8):** o `server.jar` traz `assets/minecraft/lang/en_us.json`; `Language.getInstance()` no servidor é en_us (`has(key)`, `getOrDefault(key)`), e `Component.getString()` resolve com ele: `new ItemStack(item).getHoverName().getString()`, `block.getName().getString()`, `entityType.getDescription().getString()`, bioma `id.toLanguageKey("biome")`. `BuiltInRegistries.X.containsKey(id)` antes de `getValue(id)` (registros com default devolvem o default para ids desconhecidos).
 
 ## 12. Tags e estruturas
 

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "vpmissions:history_query_filters_and_searches",
+  "environment": "minecraft:default",
+  "structure": "vpmissions:empty3x3x3",
+  "max_ticks": 100
+}

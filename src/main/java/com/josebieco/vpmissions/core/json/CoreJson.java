@@ -255,7 +255,8 @@ public final class CoreJson {
         return new RewardSpec(integer(o, "xp"), str(o, "lootTable"));
     }
 
-    private static JsonObject writeIssuer(Issuer i) {
+    /** Issuer as JSON (also the wire form of an issuer in network payloads). */
+    public static JsonObject writeIssuer(Issuer i) {
         JsonObject o = new JsonObject();
         o.addProperty("type", i.type().name().toLowerCase(Locale.ROOT));
         o.addProperty("dimension", i.dimension());
@@ -266,7 +267,8 @@ public final class CoreJson {
         return o;
     }
 
-    private static Issuer readIssuer(JsonObject o) {
+    /** Fail-fast read: throws {@link CoreJsonException} on any invalid input. */
+    public static Issuer readIssuer(JsonObject o) {
         String t = str(o, "type");
         IssuerType type = null;
         for (IssuerType it : IssuerType.values()) if (it.name().toLowerCase(Locale.ROOT).equals(t)) type = it;

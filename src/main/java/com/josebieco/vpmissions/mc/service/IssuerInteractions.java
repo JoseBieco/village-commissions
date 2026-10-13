@@ -1,10 +1,18 @@
 package com.josebieco.vpmissions.mc.service;
 
 import com.josebieco.vpmissions.core.model.Issuer;
+import com.josebieco.vpmissions.core.model.MissionInstance;
 import com.josebieco.vpmissions.core.model.MissionOffer;
+import com.josebieco.vpmissions.core.state.TurnInRules;
 import com.josebieco.vpmissions.mc.board.OfferStore;
+import com.josebieco.vpmissions.mc.net.VpmNetwork;
+import com.josebieco.vpmissions.mc.net.payloads.OpenBoardScreen;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +34,7 @@ public final class IssuerInteractions {
 
     /** Called by the board block on the server. */
     public static void openBoard(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        open(player, level, IssuerResolver.board(level, pos));
+        sendScreen(player, level, IssuerResolver.board(level, pos));
     }
 
     /**
@@ -40,18 +48,33 @@ public final class IssuerInteractions {
         if (issuer.isEmpty()) return false;
         if (e.getHand() == InteractionHand.MAIN_HAND && !e.getLevel().isClientSide()
                 && e.getEntity() instanceof ServerPlayer player) {
-            open(player, player.level(), issuer.get());
+            sendScreen(player, player.level(), issuer.get());
         }
         e.setCancellationResult(InteractionResult.SUCCESS);
         return true;
     }
 
-    private static void open(ServerPlayer player, ServerLevel level, Issuer issuer) {
-        List<MissionOffer> offers = OfferStore.offersFor(level, issuer);
-        sendOpenScreen(player, issuer, offers);
+    /** Sends {@link OpenBoardScreen} for this issuer to the player (opening or refreshing the screen). */
+    public static void sendScreen(ServerPlayer player, ServerLevel level, Issuer issuer) {
+        VpmNetwork.sendToPlayer(player, screenFor(player, level, issuer));
     }
 
-    // TODO(Task 9): send OpenBoardScreen(issuer, offers + turn-in candidates + loot preview, R6) to the player.
-    // No networking yet: intentionally a no-op.
-    private static void sendOpenScreen(ServerPlayer player, Issuer issuer, List<MissionOffer> offers) {}
+    /**
+     * The issuer's current offers, the player's active missions that may be turned in here ({@link TurnInRules},
+     * whatever their status) and, per offer, the items its loot table can give (R6).
+     */
+    public static OpenBoardScreen screenFor(ServerPlayer player, ServerLevel level, Issuer issuer) {
+        List<MissionOffer> offers = OfferStore.offersFor(level, issuer);
+        List<UUID> turnIns = new ArrayList<>();
+        for (MissionInstance m : ServerMissions.state(player).active()) {
+            if (TurnInRules.canTurnInAt(m, issuer, IssuerResolver.originalVillagerReachable(level, m))) {
+                turnIns.add(m.getId());
+            }
+        }
+        Map<String, List<String>> loot = new HashMap<>();
+        List<List<String>> lootItems = offers.stream()
+                .map(o -> loot.computeIfAbsent(o.reward().lootTable(), t -> LootPreview.possibleItems(level.getServer(), t)))
+                .toList();
+        return OpenBoardScreen.of(issuer, offers, turnIns, lootItems);
+    }
 }

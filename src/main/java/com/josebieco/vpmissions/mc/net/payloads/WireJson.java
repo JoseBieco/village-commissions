@@ -1,0 +1,59 @@
+package com.josebieco.vpmissions.mc.net.payloads;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.josebieco.vpmissions.VpMissions;
+import com.josebieco.vpmissions.core.json.CoreJson;
+import com.josebieco.vpmissions.core.model.Issuer;
+import com.josebieco.vpmissions.core.model.MissionInstance;
+import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.StrictJsonParser;
+
+/** Core structures travel as CoreJson strings (the same format as persistence). Shared by the payload records. */
+final class WireJson {
+    /** Server → client JSON bodies (active missions, offers, a history page). */
+    static final StreamCodec<ByteBuf, String> LARGE = ByteBufCodecs.stringUtf8(262_144);
+    /** Client → server JSON bodies (an issuer): kept small, the server reads untrusted input. */
+    static final StreamCodec<ByteBuf, String> SMALL = ByteBufCodecs.stringUtf8(4_096);
+    /** Free text typed by the player (history search). */
+    static final StreamCodec<ByteBuf, String> QUERY = ByteBufCodecs.stringUtf8(256);
+
+    private WireJson() {}
+
+    static String instances(Collection<MissionInstance> missions) {
+        JsonArray array = new JsonArray();
+        for (MissionInstance m : missions) array.add(CoreJson.write(m));
+        return array.toString();
+    }
+
+    /** Unreadable entries are skipped with a warning; an unreadable body gives an empty list. */
+    static List<MissionInstance> instances(String json) {
+        List<MissionInstance> out = new ArrayList<>();
+        try {
+            for (JsonElement e : StrictJsonParser.parse(json).getAsJsonArray()) {
+                try {
+                    out.add(CoreJson.readInstance(e.getAsJsonObject()));
+                } catch (RuntimeException ex) {
+                    VpMissions.LOGGER.warn("Skipping unreadable mission in payload: {}", ex.getMessage());
+                }
+            }
+        } catch (RuntimeException ex) {
+            VpMissions.LOGGER.warn("Unreadable missions payload: {}", ex.getMessage());
+        }
+        return out;
+    }
+
+    static String issuer(Issuer issuer) {
+        return CoreJson.writeIssuer(issuer).toString();
+    }
+
+    /** Throws a RuntimeException (JSON or CoreJson) if the string is not a valid issuer. */
+    static Issuer issuer(String json) {
+        return CoreJson.readIssuer(StrictJsonParser.parse(json).getAsJsonObject());
+    }
+}

@@ -1,3 +1,9 @@
 {
-  "block.vpmissions.mission_board": "Mission Board"
+  "block.vpmissions.mission_board": "Mission Board",
+  "vpmissions.msg.offer_taken": "This offer is no longer available.",
+  "vpmissions.msg.no_slot": "You have no free mission slot. Finish or cancel a mission first.",
+  "vpmissions.msg.rank_too_low": "Your rank is too low for this mission.",
+  "vpmissions.msg.too_far": "You are too far away.",
+  "vpmissions.msg.missing_items": "You don't have the required items.",
+  "vpmissions.msg.wrong_issuer": "This mission can't be turned in here."
 }

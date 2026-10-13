@@ -75,6 +75,24 @@ public final class VpmGameTests {
             TEST_FUNCTIONS.register("board_content_loaded", () -> BoardGameTests::boardContentLoaded);
     public static final RegistryObject<Consumer<GameTestHelper>> WALL_BOARD_NEEDS_SUPPORT =
             TEST_FUNCTIONS.register("wall_board_needs_support", () -> BoardGameTests::wallBoardNeedsSupport);
+    public static final RegistryObject<Consumer<GameTestHelper>> ACCEPT_VIA_HANDLER_VALIDATES =
+            TEST_FUNCTIONS.register("accept_via_handler_validates", () -> NetGameTests::acceptViaHandlerValidates);
+    public static final RegistryObject<Consumer<GameTestHelper>> ACCEPT_RACE_AND_SLOTS =
+            TEST_FUNCTIONS.register("accept_race_and_slots", () -> NetGameTests::acceptRaceAndSlots);
+    public static final RegistryObject<Consumer<GameTestHelper>> TURN_IN_VIA_HANDLER_VALIDATES =
+            TEST_FUNCTIONS.register("turn_in_via_handler_validates", () -> NetGameTests::turnInViaHandlerValidates);
+    public static final RegistryObject<Consumer<GameTestHelper>> CANCEL_AND_HISTORY_VIA_HANDLER =
+            TEST_FUNCTIONS.register("cancel_and_history_via_handler", () -> NetGameTests::cancelAndHistoryViaHandler);
+    public static final RegistryObject<Consumer<GameTestHelper>> HISTORY_QUERY_FILTERS_AND_SEARCHES =
+            TEST_FUNCTIONS.register("history_query_filters_and_searches", () -> NetGameTests::historyQueryFiltersAndSearches);
+    public static final RegistryObject<Consumer<GameTestHelper>> DELTAS_BATCHED_PER_TICK =
+            TEST_FUNCTIONS.register("deltas_batched_per_tick", () -> NetGameTests::deltasBatchedPerTick);
+    public static final RegistryObject<Consumer<GameTestHelper>> PAYLOADS_ROUND_TRIP_INTO_CACHE =
+            TEST_FUNCTIONS.register("payloads_round_trip_into_cache", () -> NetGameTests::payloadsRoundTripIntoCache);
+    public static final RegistryObject<Consumer<GameTestHelper>> LOOT_PREVIEW_LISTS_ITEMS =
+            TEST_FUNCTIONS.register("loot_preview_lists_items", () -> NetGameTests::lootPreviewListsItems);
+    public static final RegistryObject<Consumer<GameTestHelper>> OPEN_SCREEN_LISTS_OFFERS_TURN_INS_AND_LOOT =
+            TEST_FUNCTIONS.register("open_screen_lists_offers_turn_ins_and_loot", () -> NetGameTests::openScreenListsOffersTurnInsAndLoot);
 
     private VpmGameTests() {}
 

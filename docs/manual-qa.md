@@ -31,3 +31,11 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] Clique direito no Quadro: nenhum erro/crash (a tela chega na Tarefa 9).
 - [ ] Villager com profissão: clique normal abre as trocas; Shift + clique direito NÃO abre as trocas (tela de missões na Tarefa 9). Nitwit/desempregado/filhote com Shift + clique: comportamento vanilla.
 
+
+## Tarefa 9 — Rede e cache do cliente
+
+- [ ] `./gradlew runServer` (servidor dedicado; aceitar o EULA) sobe sem `ClassNotFoundException`/`NoClassDefFoundError` de classes de cliente (`net.minecraft.client.*`, `ClientPayloadHandler`).
+- [ ] Servidor dedicado + 2 clientes (`runClient` com nomes diferentes, ex. `--username Alice` / `--username Bob`): os dois abrem o mesmo Quadro e clicam Aceitar na mesma oferta → só um recebe a missão; o outro vê "This offer is no longer available." / "Esta oferta não está mais disponível." (a tela do Quadro chega na Tarefa 13; até lá, testar com um cliente de debug ou repetir após a Tarefa 13).
+- [ ] Aceitar a 20 blocos (pacote forjado ou após a Tarefa 13 afastando-se com a tela aberta) → mensagem "You are too far away." e nenhuma missão.
+- [ ] Entrar no mundo, morrer e renascer, ir ao Nether e voltar → o HUD (Tarefa 14) mostra as missões ativas e o rank corretos depois de cada evento (sync completo no login, respawn e troca de dimensão).
+- [ ] Sair do servidor e entrar em outro mundo → nenhuma missão do mundo anterior aparece (cache do cliente limpo no logout).

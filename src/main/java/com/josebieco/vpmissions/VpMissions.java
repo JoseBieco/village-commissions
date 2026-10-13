@@ -1,10 +1,13 @@
 package com.josebieco.vpmissions;
 
+import com.josebieco.vpmissions.client.ClientPayloadHandler;
 import com.josebieco.vpmissions.mc.config.VpmClientConfig;
 import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.data.Attachments;
 import com.josebieco.vpmissions.mc.data.MissionTemplateLoader;
 import com.josebieco.vpmissions.mc.gametest.VpmGameTests;
+import com.josebieco.vpmissions.mc.net.MissionSync;
+import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.registry.VpmBlockEntities;
 import com.josebieco.vpmissions.mc.registry.VpmBlocks;
 import com.josebieco.vpmissions.mc.registry.VpmItems;
@@ -14,6 +17,7 @@ import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 
 @Mod(VpMissions.MODID)
@@ -31,6 +35,9 @@ public final class VpMissions {
         MissionTemplateLoader.register();
         Attachments.register();
         IssuerInteractions.register();
+        VpmNetwork.init();
+        MissionSync.register();
+        if (FMLEnvironment.dist.isClient()) ClientPayloadHandler.install(); // client classes only load on the client
 
         context.registerConfig(ModConfig.Type.SERVER, VpmServerConfig.SPEC);
         context.registerConfig(ModConfig.Type.CLIENT, VpmClientConfig.SPEC);

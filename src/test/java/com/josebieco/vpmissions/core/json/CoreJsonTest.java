@@ -85,6 +85,15 @@ class CoreJsonTest {
         assertEquals(o, CoreJson.readOffer(CoreJson.write(o)));
     }
 
+    @Test void issuerRoundTrip() {
+        Issuer villager = new Issuer(IssuerType.VILLAGER, "minecraft:overworld", 42L, UUID.randomUUID(), "Bob",
+                "minecraft:armorer");
+        Issuer board = new Issuer(IssuerType.BOARD, "minecraft:the_nether", -7L, null, null, null);
+        assertEquals(villager, CoreJson.readIssuer(CoreJson.writeIssuer(villager)));
+        assertEquals(board, CoreJson.readIssuer(CoreJson.writeIssuer(board)));
+        assertThrows(CoreJson.CoreJsonException.class, () -> CoreJson.readIssuer(new JsonObject()));
+    }
+
     @Test void nullableFieldsRoundTrip() {
         MissionInstance m = inst(ObjectiveKind.COLLECT_ITEM, BOARD, null);
         JsonObject j = CoreJson.write(m);
