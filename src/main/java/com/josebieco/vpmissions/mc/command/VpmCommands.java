@@ -17,7 +17,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
@@ -124,12 +123,12 @@ public final class VpmCommands {
         return 1;
     }
 
-    /** Clears the board's stored cycle so its offers are regenerated on the next access. */
+    /** Re-rolls the board salt (R14) and clears its stored cycle, so fresh offers are generated on the next access. */
     static int refresh(CommandSourceStack source, BlockPos pos) throws CommandSyntaxException {
         if (!(source.getLevel().getBlockEntity(pos) instanceof MissionBoardBlockEntity board)) {
             throw fail("vpmissions.command.no_board", pos.getX() + " " + pos.getY() + " " + pos.getZ());
         }
-        board.set(List.of(), MissionBoardBlockEntity.NO_CYCLE);
+        board.reroll();
         source.sendSuccess(() -> Component.translatable("vpmissions.command.refresh",
                 pos.getX() + " " + pos.getY() + " " + pos.getZ()), true);
         return 1;

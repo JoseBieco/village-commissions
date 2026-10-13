@@ -33,6 +33,13 @@ public class MissionBoardBlockEntity extends BlockEntity implements OfferStore.H
         super(VpmBlockEntities.MISSION_BOARD.get(), pos, state);
     }
 
+    /** Admin refresh (R23): new random salt and no stored cycle, so the next access generates fresh offers. */
+    public void reroll() {
+        long old = salt;
+        do { salt = ThreadLocalRandom.current().nextLong(); } while (salt == old);
+        set(List.of(), NO_CYCLE);
+    }
+
     /** Mixed into the board's offer seed (R14). */
     public long salt() { return salt; }
 

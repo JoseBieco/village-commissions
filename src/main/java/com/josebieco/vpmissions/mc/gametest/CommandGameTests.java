@@ -99,7 +99,10 @@ final class CommandGameTests {
             run(level, player, "vpmissions refresh " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
             h.assertValueEqual(((MissionBoardBlockEntity) level.getBlockEntity(pos)).cycle(),
                     MissionBoardBlockEntity.NO_CYCLE, "cycle cleared");
-            h.assertValueEqual(OfferStore.offersFor(level, issuer).size(), offers.size(), "offers regenerated");
+            List<MissionOffer> fresh = OfferStore.offersFor(level, issuer);
+            h.assertValueEqual(fresh.size(), offers.size(), "offers regenerated");
+            java.util.Set<UUID> before = offers.stream().map(MissionOffer::offerId).collect(java.util.stream.Collectors.toSet());
+            h.assertTrue(fresh.stream().noneMatch(o -> before.contains(o.offerId())), "refresh gives fresh offers (taken one does not reappear)");
 
             BlockPos empty = pos.above(1);
             h.assertTrue(fails(level, player, "vpmissions refresh " + empty.getX() + " " + empty.getY() + " " + empty.getZ()),
