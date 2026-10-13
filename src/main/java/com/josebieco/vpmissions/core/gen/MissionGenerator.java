@@ -22,7 +22,7 @@ public final class MissionGenerator {
             if (t == null) t = pick(ctx, idx, tier, Set.of(), r); // no alternatives left: allow a repeat
             if (t == null) continue;
             used.add(t.id());
-            out.add(build(t, slot, ctx, r));
+            out.add(rollOffer(t, new UUID(ctx.seed(), slot), r));
         }
         return out;
     }
@@ -66,11 +66,12 @@ public final class MissionGenerator {
         return null;
     }
 
-    private static MissionOffer build(MissionTemplate t, int slot, OfferContext ctx, Random r) {
+    /** Rolls count, time limit and xp of a template into an offer (the same roll the generator uses for board slots). */
+    public static MissionOffer rollOffer(MissionTemplate t, UUID offerId, Random r) {
         int count = t.count().roll(r);
         long ticks = t.timeLimitDays() == null ? 0L : t.timeLimitDays().roll(r) * TICKS_PER_DAY;
         int xp = (t.xp() != null ? t.xp() : t.tier().defaultXp()).roll(r);
-        return new MissionOffer(new UUID(ctx.seed(), slot), t.id(), new ObjectiveSpec(t.kind(), t.target(), count),
+        return new MissionOffer(offerId, t.id(), new ObjectiveSpec(t.kind(), t.target(), count),
                 t.tier(), new RewardSpec(xp, t.lootTable()), ticks, t.minRank());
     }
 }

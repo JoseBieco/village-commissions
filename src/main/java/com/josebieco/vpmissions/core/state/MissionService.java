@@ -28,6 +28,11 @@ public final class MissionService {
     public MissionInstance accept(PlayerMissionState s, MissionOffer o, Issuer issuer, long gameTime) {
         AcceptResult r = canAccept(s, o);
         if (r != AcceptResult.OK) throw new IllegalStateException("Cannot accept offer: " + r);
+        return acceptUnchecked(s, o, issuer, gameTime);
+    }
+
+    /** Admin path: accepts the offer ignoring the rank and slot limits. */
+    public MissionInstance acceptUnchecked(PlayerMissionState s, MissionOffer o, Issuer issuer, long gameTime) {
         Long deadline = o.timeLimitTicks() > 0 ? gameTime + o.timeLimitTicks() : null;
         MissionInstance m = new MissionInstance(UUID.randomUUID(), o.templateId(), o.objective(), o.tier(),
                 o.reward(), issuer, gameTime, deadline);

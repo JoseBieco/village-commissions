@@ -138,6 +138,11 @@ public final class VpmGameTests {
     public static final RegistryObject<Consumer<GameTestHelper>> TURN_IN_RANK_UP_VIA_HANDLER =
             TEST_FUNCTIONS.register("turn_in_rank_up_via_handler", () -> RewardGameTests::turnInRankUpViaHandler);
 
+    public static final RegistryObject<Consumer<GameTestHelper>> GIVE_AND_COMPLETE_COMMANDS =
+            TEST_FUNCTIONS.register("give_and_complete_commands", () -> CommandGameTests::giveAndCompleteCommands);
+    public static final RegistryObject<Consumer<GameTestHelper>> REFRESH_COMMAND =
+            TEST_FUNCTIONS.register("refresh_command", () -> CommandGameTests::refreshCommand);
+
     private VpmGameTests() {}
 
     /** The example template shipped in data/vpmissions/vpmissions/missions is loaded and indexed by "<ns>:<path>". */

@@ -7,6 +7,8 @@ import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.data.Attachments;
 import com.josebieco.vpmissions.mc.data.PlayerMissionAttachment;
 import com.josebieco.vpmissions.mc.net.MissionSync;
+import com.josebieco.vpmissions.mc.net.VpmNetwork;
+import com.josebieco.vpmissions.mc.net.payloads.SyncRank;
 import net.minecraft.server.level.ServerPlayer;
 
 /** The single facade the rest of the mc layer uses to read/change a player's missions. Server thread only. */
@@ -26,6 +28,18 @@ public final class ServerMissions {
     public static void markDirtyAndSync(ServerPlayer p) {
         attachment(p).markDirty();
         syncFull(p);
+    }
+
+    /** Replaces the player's state with an empty one and sends a full sync (admin reset). */
+    public static void reset(ServerPlayer p) {
+        attachment(p).replaceState(new PlayerMissionState());
+        markDirtyAndSync(p);
+    }
+
+    /** Marks the state for saving and sends the rank points to the client (the rank derives from them). */
+    public static void syncRank(ServerPlayer p) {
+        attachment(p).markDirty();
+        VpmNetwork.sendToPlayer(p, new SyncRank(state(p).rankPoints()));
     }
 
     /** Call after a progress change: marks the state for saving and queues the delta (sent at the end of the tick). */

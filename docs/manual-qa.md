@@ -63,3 +63,8 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] Missão com prazo: avançar com `/time add` até passar o prazo → expira em até 5 s (100 ticks) e some do HUD; dormir não acelera o prazo.
 - [ ] Sair do servidor com uma missão perto do prazo, esperar (outro jogador mantém o mundo rodando) e voltar após o prazo → a missão expira no login e o Diário mostra a data do prazo.
 - [ ] Diário (Tarefa 16): a missão entregue lista as recompensas recebidas, o local (dimensão, coordenadas, bioma) e as datas.
+
+## Tarefa 12 — Comandos de administração
+
+- [ ] Em um servidor com 2 jogadores (um OP nível 2, outro sem OP): o jogador sem OP não vê nem executa `/vpmissions`; o OP vê o autocomplete de `give <player> <template>` (ids dos modelos carregados) e de `complete <player> <missionId>` (ids das missões ativas do alvo).
+- [ ] `/vpmissions give <player> <template>` ignora limite de vagas/rank; o HUD do alvo mostra a missão na hora. `complete` marca como pronta (o HUD mostra o toast); numa missão `collect_item` sem os itens ela volta a ativa em até 1 s (esperado). `reset` zera HUD/Diário/rank; `rank set` muda o rank mostrado. `refresh <x y z>` num Quadro regenera as ofertas (reabrir o Quadro); fora de um Quadro mostra a mensagem de erro (em pt_br e en_us).

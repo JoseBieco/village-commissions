@@ -5,5 +5,14 @@
   "vpmissions.msg.rank_too_low": "Seu rank é baixo demais para esta missão.",
   "vpmissions.msg.too_far": "Você está longe demais.",
   "vpmissions.msg.missing_items": "Você não tem os itens necessários.",
-  "vpmissions.msg.wrong_issuer": "Esta missão não pode ser entregue aqui."
+  "vpmissions.msg.wrong_issuer": "Esta missão não pode ser entregue aqui.",
+  "vpmissions.command.give": "Missão %s dada a %s.",
+  "vpmissions.command.complete": "A missão %s de %s está pronta para entregar.",
+  "vpmissions.command.reset": "Todos os dados de missões de %s foram redefinidos.",
+  "vpmissions.command.rank_set": "Pontos de rank de %s definidos como %s.",
+  "vpmissions.command.refresh": "O Quadro de Missões em %s vai regenerar suas ofertas.",
+  "vpmissions.command.unknown_template": "Modelo de missão desconhecido: %s",
+  "vpmissions.command.unknown_mission": "Nenhuma missão ativa com o id %s.",
+  "vpmissions.command.already_ready": "A missão %s já está pronta para entregar.",
+  "vpmissions.command.no_board": "Não há Quadro de Missões em %s."
 }

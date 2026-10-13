@@ -29,4 +29,10 @@ public final class PlayerMissionState {
     public MissionStats stats() { return stats; }
 
     void addRankPoints(int n) { rankPoints += n; }
+
+    /** Admin override (points otherwise only ever grow, through turn-ins). */
+    public void setRankPoints(int points) {
+        if (points < 0) throw new IllegalArgumentException("rank points must be >= 0: " + points);
+        rankPoints = points;
+    }
 }

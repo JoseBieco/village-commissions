@@ -35,6 +35,12 @@ public final class PlayerMissionAttachment {
     /** The state was changed by game code: from now on it is what gets saved. */
     public void markDirty() { authoritative = true; }
 
+    /** Admin reset: swaps in a new state (an unreadable stored string, if any, is still kept aside). */
+    public void replaceState(PlayerMissionState fresh) {
+        state = fresh;
+        authoritative = true;
+    }
+
     public void copyFrom(PlayerMissionAttachment other) {
         state = other.state;
         unreadableRaw = other.unreadableRaw;

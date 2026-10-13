@@ -5,5 +5,14 @@
   "vpmissions.msg.rank_too_low": "Your rank is too low for this mission.",
   "vpmissions.msg.too_far": "You are too far away.",
   "vpmissions.msg.missing_items": "You don't have the required items.",
-  "vpmissions.msg.wrong_issuer": "This mission can't be turned in here."
+  "vpmissions.msg.wrong_issuer": "This mission can't be turned in here.",
+  "vpmissions.command.give": "Gave mission %s to %s.",
+  "vpmissions.command.complete": "Mission %s of %s is now ready to turn in.",
+  "vpmissions.command.reset": "Reset all mission data of %s.",
+  "vpmissions.command.rank_set": "Set the rank points of %s to %s.",
+  "vpmissions.command.refresh": "Mission board at %s will regenerate its offers.",
+  "vpmissions.command.unknown_template": "Unknown mission template: %s",
+  "vpmissions.command.unknown_mission": "No active mission with id %s.",
+  "vpmissions.command.already_ready": "Mission %s is already ready to turn in.",
+  "vpmissions.command.no_board": "There is no mission board at %s."
 }

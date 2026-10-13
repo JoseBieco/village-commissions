@@ -1,6 +1,7 @@
 package com.josebieco.vpmissions;
 
 import com.josebieco.vpmissions.client.ClientPayloadHandler;
+import com.josebieco.vpmissions.mc.command.VpmCommands;
 import com.josebieco.vpmissions.mc.config.VpmClientConfig;
 import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.data.Attachments;
@@ -40,6 +41,7 @@ public final class VpMissions {
         ObjectiveTrackers.register();
         VpmNetwork.init();
         MissionSync.register();
+        VpmCommands.register();
         ExpiryTicker.register();
         if (FMLEnvironment.dist.isClient()) ClientPayloadHandler.install(); // client classes only load on the client
 
