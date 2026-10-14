@@ -335,6 +335,8 @@ Cores em `text(...)` são ARGB: use alfa `0xFF` (ex.: `0xFFFFFFFF`), ou `-1` par
 - Ovo de spawn: `SpawnEggItem.byId(EntityType)` → `Optional<Holder<Item>>` (busca por componente `ENTITY_DATA`; filtre `instanceof SpawnEggItem`).
 - Registros: `BuiltInRegistries.X.getOptional(Identifier)` (o defaulted não devolve o default), `registry.get(TagKey)` → `Optional<HolderSet.Named<T>>` (`.stream()` → holders, ordem da tag). No cliente, `mc.level.registryAccess().lookup(Registries.BIOME)` existe (sincronizado, com tags); o registro de **estruturas não é sincronizado** ao cliente.
 
+**[compilado ✔ Tarefa 15]** Tela de config na lista de mods (fontes `net/minecraftforge/client/ConfigScreenHandler.java`, `ModListScreen`; `javap` de `ModContainer`): `context.getContainer().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory(parent -> new MyScreen(parent)))` (também existe o record com `BiFunction<Minecraft, Screen, Screen>`). Só cliente; o botão Config da lista de mods fica ativo se a extensão existe. `Screen.onClose()` padrão = `minecraft.gui.popLayer()`; para voltar à tela anterior use `minecraft.gui.setScreen(parent)`. `GuiGraphicsExtractor.outline(x, y, w, h, argb)`; `CommonComponents.GUI_DONE`, `CommonComponents.optionStatus(Component name, boolean)` ("Nome: On/Off"). `mouseDragged(MouseButtonEvent, dx, dy)` e `mouseReleased(MouseButtonEvent)` são sobrescrevíveis em `Screen`.
+
 ## 8. Config
 
 Fontes: `net/minecraftforge/common/ForgeConfigSpec.java`, `fml/event/config/ModConfigEvent.java`; `javap` de `ModLoadingContext`, `ModConfig$Type`.

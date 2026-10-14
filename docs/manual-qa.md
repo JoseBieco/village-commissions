@@ -101,3 +101,12 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] Toasts no visual do toast de advancement (ícone do alvo à esquerda): aceitar oferta no Quadro → "Mission Accepted!" com a descrição; ficar pronta → "Mission Ready!"; entregar → "Mission Complete!"; expirar → "Mission Expired" (título vermelho); subir de rank na entrega → "Rank Up!" (título roxo, frasco de XP, "You are now Apprentice"). Só o som de entrada/saída do toast toca no cliente; o som de level-up / desafio vem do servidor (uma vez só).
 - [ ] Login, morte/respawn e voltar do End com missões ativas **não** mostram "Mission Accepted!"; `/vpmissions give` mostra (esperado).
 - [ ] Repetir os textos em pt_br (nenhuma chave crua visível).
+
+## Tarefa 15 — Tela de edição do HUD
+
+- [ ] Lista de mods → Vanilla Plus Missions → botão Config abre a tela "HUD Position"; "Done"/Esc volta à lista de mods.
+- [ ] Sem missões ativas: painel com 3 linhas de exemplo (minério de ferro 12/32 branca, pão 8/8 verde, zumbi 3/10 amarela). Com missões ativas: mostra as reais.
+- [ ] Arrastar o painel com o botão esquerdo: ele segue o mouse sem sair da tela; ao soltar, o HUD no jogo fica exatamente onde foi solto. Testar os 4 cantos e o centro; fechar e reiniciar o jogo → a posição persiste (`vpmissions-client.toml`).
+- [ ] "Compact" e "Title" alternam o painel na hora, com o texto On/Off, e persistem; "Reset to Default" volta ao canto superior direito com deslocamento 0.
+- [ ] Mudar a GUI scale (1–4, Auto) depois de salvar uma posição em um canto/borda → o painel continua inteiro visível, tanto na tela de edição quanto no HUD.
+- [ ] Textos em en_us e pt_br (nenhuma chave crua). O botão "Editar HUD" do Diário é da Tarefa 16 (usar `HudEditScreen.open(parentScreen)`).

@@ -2,6 +2,7 @@ package com.josebieco.vpmissions;
 
 import com.josebieco.vpmissions.client.ClientPayloadHandler;
 import com.josebieco.vpmissions.client.VpmKeybinds;
+import com.josebieco.vpmissions.client.hud.HudEditScreen;
 import com.josebieco.vpmissions.client.hud.MissionHudOverlay;
 import com.josebieco.vpmissions.mc.command.VpmCommands;
 import com.josebieco.vpmissions.mc.config.VpmClientConfig;
@@ -49,6 +50,7 @@ public final class VpMissions {
             ClientPayloadHandler.install();
             MissionHudOverlay.register();
             VpmKeybinds.register();
+            HudEditScreen.registerConfigScreen(context.getContainer());
         }
 
         context.registerConfig(ModConfig.Type.SERVER, VpmServerConfig.SPEC);

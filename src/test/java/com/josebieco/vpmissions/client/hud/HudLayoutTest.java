@@ -62,4 +62,24 @@ class HudLayoutTest {
         assertEquals(0, huge.x());
         assertEquals(0, huge.y());
     }
+
+    @Test void offsetForReproducesDroppedPosition() {
+        int sw = 480, sh = 270, w = 100, h = 40;
+        for (int x = -20; x <= sw + 20; x += 37) {
+            for (int y = -20; y <= sh + 20; y += 29) {
+                HudAnchor a = HudLayout.nearestAnchor(x, y, w, h, sw, sh);
+                HudLayout.Offset o = HudLayout.offsetFor(a, x, y, w, h, sw, sh);
+                Rect r = HudLayout.place(a, o.x(), o.y(), w, h, sw, sh);
+                assertEquals(Math.max(0, Math.min(x, sw - w)), r.x(), "x for drop " + x + "," + y);
+                assertEquals(Math.max(0, Math.min(y, sh - h)), r.y(), "y for drop " + x + "," + y);
+            }
+        }
+    }
+
+    @Test void offsetForIsRelativeToAnchor() {
+        assertEquals(new HudLayout.Offset(0, 0), HudLayout.offsetFor(HudAnchor.TOP_RIGHT, 380, 0, 100, 40, 480, 270));
+        assertEquals(new HudLayout.Offset(-15, 6), HudLayout.offsetFor(HudAnchor.TOP_RIGHT, 365, 6, 100, 40, 480, 270));
+        assertEquals(new HudLayout.Offset(8, -10), HudLayout.offsetFor(HudAnchor.BOTTOM_LEFT, 8, 220, 100, 40, 480, 270));
+        assertEquals(new HudLayout.Offset(0, 0), HudLayout.offsetFor(HudAnchor.TOP_LEFT, -50, -9, 100, 40, 480, 270));
+    }
 }

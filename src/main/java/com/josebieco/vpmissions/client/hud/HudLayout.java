@@ -25,6 +25,19 @@ public final class HudLayout {
         return HudAnchor.values()[row * 3 + col];
     }
 
+    /** An offset from an anchor's offset-0 position, in GUI pixels. */
+    public record Offset(int x, int y) {}
+
+    /**
+     * The offset that makes {@link #place} put the panel where it was dropped: the (visible-clamped) top-left
+     * {@code (x, y)} minus the anchor's offset-0 position, so {@code place(a, offset…)} reproduces the dropped spot.
+     */
+    public static Offset offsetFor(HudAnchor a, int x, int y, int panelW, int panelH, int screenW, int screenH) {
+        int cx = clamp(x, screenW - panelW);
+        int cy = clamp(y, screenH - panelH);
+        return new Offset(cx - base(column(a), panelW, screenW), cy - base(row(a), panelH, screenH));
+    }
+
     /** 0 = left/top, 1 = centre, 2 = right/bottom (HudAnchor is declared row by row). */
     private static int column(HudAnchor a) {
         return a.ordinal() % 3;

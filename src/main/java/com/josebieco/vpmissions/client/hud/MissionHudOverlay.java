@@ -53,13 +53,19 @@ public final class MissionHudOverlay {
         List<MissionInstance> active = ClientMissionCache.get().active();
         if (active.isEmpty()) return;
 
-        Font font = mc.font;
-        boolean compact = VpmClientConfig.HUD_COMPACT.get();
-        boolean showTitle = VpmClientConfig.HUD_SHOW_TITLE.get();
-        int shown = Math.min(active.size(), VpmClientConfig.HUD_MAX_LINES.get());
-        int hidden = active.size() - shown;
-        long now = mc.level.getGameTime();
+        Panel panel = layout(mc.font, active, mc.level.getGameTime(), VpmClientConfig.HUD_COMPACT.get(),
+                VpmClientConfig.HUD_SHOW_TITLE.get(), VpmClientConfig.HUD_MAX_LINES.get());
+        Rect r = HudLayout.place(VpmClientConfig.HUD_ANCHOR.get(), VpmClientConfig.HUD_OFFSET_X.get(),
+                VpmClientConfig.HUD_OFFSET_Y.get(), panel.w(), panel.h(), g.guiWidth(), g.guiHeight());
+        g.nextStratum(); // like the scoreboard sidebar: above the layers drawn before
+        draw(g, mc, panel, r.x(), r.y());
+    }
 
+    /** Measures the panel for these missions (shared with the HUD edit screen's preview). */
+    static Panel layout(Font font, List<MissionInstance> active, long now, boolean compact, boolean showTitle,
+                        int maxLines) {
+        int shown = Math.min(active.size(), maxLines);
+        int hidden = active.size() - shown;
         int iconSize = compact ? 8 : 16;
         int rowH = compact ? font.lineHeight : 18;
         List<Row> rows = new ArrayList<>(shown);
@@ -82,39 +88,47 @@ public final class MissionHudOverlay {
         int titleH = showTitle ? font.lineHeight + 1 : 0;
         int panelW = contentW + PAD * 2;
         int panelH = titleH + shown * rowH + (hidden > 0 ? font.lineHeight : 0) + PAD;
-        Rect r = HudLayout.place(VpmClientConfig.HUD_ANCHOR.get(), VpmClientConfig.HUD_OFFSET_X.get(),
-                VpmClientConfig.HUD_OFFSET_Y.get(), panelW, panelH, g.guiWidth(), g.guiHeight());
+        return new Panel(rows, showTitle ? title : null, hidden > 0 ? more : null, compact, iconSize, rowH, titleH,
+                panelW, panelH);
+    }
 
-        g.nextStratum(); // like the scoreboard sidebar: above the layers drawn before
-        int x = r.x(), y = r.y(), right = r.x() + r.w();
-        if (showTitle) {
-            g.fill(x, y, right, y + titleH, mc.options.getBackgroundColor(0.4F));
-            g.text(font, title, x + (r.w() - font.width(title)) / 2, y + 1, -1, false);
-            y += titleH;
+    /** Draws a measured panel with its top-left corner at (x, y). */
+    static void draw(GuiGraphicsExtractor g, Minecraft mc, Panel p, int x, int y) {
+        Font font = mc.font;
+        int right = x + p.w(), bottom = y + p.h();
+        int rowY = y;
+        if (p.title() != null) {
+            g.fill(x, rowY, right, rowY + p.titleH(), mc.options.getBackgroundColor(0.4F));
+            g.text(font, p.title(), x + (p.w() - font.width(p.title())) / 2, rowY + 1, -1, false);
+            rowY += p.titleH();
         }
-        g.fill(x, y, right, r.y() + r.h(), mc.options.getBackgroundColor(0.3F));
-        y += PAD / 2;
-        int textDy = (rowH - font.lineHeight) / 2 + 1;
-        for (Row row : rows) {
-            if (compact) {
+        g.fill(x, rowY, right, bottom, mc.options.getBackgroundColor(0.3F));
+        rowY += PAD / 2;
+        int textDy = (p.rowH() - font.lineHeight) / 2 + 1;
+        for (Row row : p.rows()) {
+            if (p.compact()) {
                 g.pose().pushMatrix();
-                g.pose().translate(x + PAD, y);
+                g.pose().translate(x + PAD, rowY);
                 g.pose().scale(0.5F, 0.5F);
                 g.fakeItem(row.icon(), 0, 0);
                 g.pose().popMatrix();
             } else {
-                g.fakeItem(row.icon(), x + PAD, y + 1);
+                g.fakeItem(row.icon(), x + PAD, rowY + 1);
             }
-            int tx = x + PAD + iconSize + GAP;
-            if (row.text() != null) g.text(font, row.text(), tx, y + textDy, -1, false);
-            g.text(font, row.counter(), right - PAD - font.width(row.counter()), y + textDy, -1, false);
-            y += rowH;
+            int tx = x + PAD + p.iconSize() + GAP;
+            if (row.text() != null) g.text(font, row.text(), tx, rowY + textDy, -1, false);
+            g.text(font, row.counter(), right - PAD - font.width(row.counter()), rowY + textDy, -1, false);
+            rowY += p.rowH();
         }
-        if (hidden > 0) g.text(font, more, x + PAD, y, -1, false);
+        if (p.more() != null) g.text(font, p.more(), x + PAD, rowY, -1, false);
     }
 
+    /** A measured panel: title / "+N" are null when not shown. */
+    record Panel(List<Row> rows, Component title, Component more, boolean compact, int iconSize, int rowH,
+                 int titleH, int w, int h) {}
+
     /** {@code text} is null in compact mode; text and counter carry the row colour in their style. */
-    private record Row(ItemStack icon, FormattedCharSequence text, Component counter) {}
+    record Row(ItemStack icon, FormattedCharSequence text, Component counter) {}
 
     /** Ready wins over the deadline warning (a ready mission only needs turning in). */
     private static ChatFormatting color(MissionInstance m, long now) {
