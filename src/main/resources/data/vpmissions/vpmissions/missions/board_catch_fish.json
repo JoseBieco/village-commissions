@@ -1,0 +1,26 @@
+{
+  "objective": {
+    "type": "vpmissions:fish_item",
+    "target": "#minecraft:fishes",
+    "count": {
+      "min": 10,
+      "max": 20
+    }
+  },
+  "tier": "common",
+  "sources": [
+    "board"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 3,
+    "max": 5
+  },
+  "rewards": {
+    "xp": {
+      "min": 50,
+      "max": 100
+    },
+    "loot_table": "vpmissions:rewards/common"
+  }
+}

@@ -3,8 +3,8 @@
     "type": "vpmissions:visit",
     "target": "minecraft:desert_pyramid",
     "count": {
-      "min": 20,
-      "max": 40
+      "min": 1,
+      "max": 1
     }
   },
   "tier": "uncommon",

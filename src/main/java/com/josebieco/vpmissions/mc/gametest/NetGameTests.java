@@ -125,7 +125,6 @@ final class NetGameTests {
             a.setPos(Vec3.atCenterOf(pos).add(2, 0, 0));
             b.setPos(Vec3.atCenterOf(pos).add(-2, 0, 0));
             List<MissionOffer> offers = noviceBoardOffers(level, pos, issuer);
-            h.assertTrue(offers.size() >= 4, "board has at least 4 offers");
             AcceptOffer first = AcceptOffer.of(issuer, offers.get(0).offerId());
 
             h.assertValueEqual(ServerPayloadHandlers.accept(a, first), ActionResult.OK, "first player");

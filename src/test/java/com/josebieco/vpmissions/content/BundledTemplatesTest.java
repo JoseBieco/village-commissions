@@ -80,8 +80,27 @@ class BundledTemplatesTest {
 
     @Test
     void everyObjectiveKindIsPresent() {
-        Set<ObjectiveKind> kinds = Set.copyOf(TEMPLATES.stream().map(MissionTemplate::kind).toList());
-        for (ObjectiveKind k : ObjectiveKind.values()) assertTrue(kinds.contains(k), "no template of kind " + k);
+        List<MissionTemplate> board = TEMPLATES.stream().filter(t -> t.sources().contains(OfferSource.BOARD)).toList();
+        assertTrue(board.size() >= 10, "only " + board.size() + " board templates");
+        Set<ObjectiveKind> kinds = Set.copyOf(board.stream().map(MissionTemplate::kind).toList());
+        for (ObjectiveKind k : ObjectiveKind.values()) assertTrue(kinds.contains(k), "no board template of kind " + k);
+    }
+
+    @Test
+    void villagerTemplatesListProfessions() {
+        for (MissionTemplate t : TEMPLATES) {
+            if (t.sources().contains(OfferSource.VILLAGER)) assertFalse(t.professions().isEmpty(), t.id());
+        }
+    }
+
+    @Test
+    void visitAndBossTemplatesHaveCountOne() {
+        for (MissionTemplate t : TEMPLATES) {
+            if (t.kind() == ObjectiveKind.VISIT || t.kind() == ObjectiveKind.KILL_BOSS) {
+                assertEquals(1, t.count().min(), t.id());
+                assertEquals(1, t.count().max(), t.id());
+            }
+        }
     }
 
     @Test

@@ -3,8 +3,8 @@
     "type": "vpmissions:visit",
     "target": "minecraft:trial_chambers",
     "count": {
-      "min": 30,
-      "max": 60
+      "min": 1,
+      "max": 1
     }
   },
   "tier": "epic",
