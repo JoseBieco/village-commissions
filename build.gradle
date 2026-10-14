@@ -18,6 +18,19 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // Include generated resources
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+// GameTests (code, test_instance JSON, test structure) live in their own source set, packaged as the dev-only mod
+// vpmissions_gametest, so they never reach the release jar; runGameTestServer adds it to its classpath (api-notes §14).
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    gametestImplementation.extendsFrom implementation
+    gametestRuntimeOnly.extendsFrom runtimeOnly
+}
+
 minecraft {
     runs {
         configureEach {
@@ -66,6 +79,11 @@ tasks.withType(JavaCompile).configureEach {
     // Use the UTF-8 charset for Java compilation
     // This is done by default in Java 18+, but this ensures it no matter the Java or Gradle version
     options.encoding = 'UTF-8'
+}
+
+// ForgeGradle registers the run tasks after evaluation, hence matching() instead of named().
+tasks.withType(JavaExec).matching { it.name == 'runGameTestServer' }.configureEach {
+    classpath(sourceSets.gametest.output)
 }
 
 tasks.named('test', Test) {

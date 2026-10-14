@@ -18,7 +18,6 @@ import com.josebieco.vpmissions.mc.board.OfferStore;
 import com.josebieco.vpmissions.mc.net.ActionResult;
 import com.josebieco.vpmissions.mc.net.MissionSync;
 import com.josebieco.vpmissions.mc.net.ServerPayloadHandlers;
-import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.net.payloads.AcceptOffer;
 import com.josebieco.vpmissions.mc.net.payloads.CancelMission;
 import com.josebieco.vpmissions.mc.net.payloads.HistoryFilter;
@@ -69,14 +68,11 @@ final class NetGameTests {
         BlockPos pos = placeBoard(h);
         Issuer issuer = IssuerResolver.board(level, pos);
         ServerPlayer p = h.makeMockServerPlayerInLevel();
-        List<OpenBoardScreen> screens = new ArrayList<>();
-        Runnable stopObserving = VpmNetwork.observeSends((to, msg) -> {
-            if (to == p && msg instanceof OpenBoardScreen screen) screens.add(screen);
-        });
+        SentPayloads sent = SentPayloads.capture(p);
         try {
             IssuerInteractions.openBoard(p, level, pos);
-            h.assertValueEqual(screens.size(), 1, "screens sent on open");
-            h.assertFalse(screens.get(0).refresh(), "opening is not a refresh");
+            h.assertValueEqual(sent.of(OpenBoardScreen.class).size(), 1, "screens sent on open");
+            h.assertFalse(sent.of(OpenBoardScreen.class).get(0).refresh(), "opening is not a refresh");
 
             MissionOffer offer = noviceBoardOffers(level, pos, issuer).get(0);
             AcceptOffer msg = AcceptOffer.of(issuer, offer.offerId());
@@ -88,8 +84,8 @@ final class NetGameTests {
 
             p.setPos(Vec3.atCenterOf(pos).add(3, 0, 0));
             h.assertValueEqual(ServerPayloadHandlers.accept(p, msg), ActionResult.OK, "accept at 3 blocks");
-            h.assertValueEqual(screens.size(), 2, "screen re-sent after accept (refused accept sent none)");
-            h.assertTrue(screens.get(1).refresh(), "re-send after accept is a refresh");
+            h.assertValueEqual(sent.of(OpenBoardScreen.class).size(), 2, "screen re-sent after accept (refused accept sent none)");
+            h.assertTrue(sent.of(OpenBoardScreen.class).get(1).refresh(), "re-send after accept is a refresh");
             List<MissionInstance> active = ServerMissions.state(p).active();
             h.assertValueEqual(active.size(), 1, "missions after accept at 3 blocks");
             h.assertValueEqual(active.get(0).getTemplateId(), offer.templateId(), "accepted template");
@@ -97,8 +93,8 @@ final class NetGameTests {
             h.assertFalse(offered(level, issuer, offer.offerId()), "accepted offer left the board");
 
             h.assertValueEqual(ServerPayloadHandlers.accept(p, msg), ActionResult.OFFER_TAKEN, "same offer again");
-            h.assertValueEqual(screens.size(), 3, "screen re-sent after offer_taken");
-            h.assertTrue(screens.get(2).refresh(), "re-send after offer_taken is a refresh");
+            h.assertValueEqual(sent.of(OpenBoardScreen.class).size(), 3, "screen re-sent after offer_taken");
+            h.assertTrue(sent.of(OpenBoardScreen.class).get(2).refresh(), "re-send after offer_taken is a refresh");
             h.assertValueEqual(ActionResult.OFFER_TAKEN.messageKey(), "vpmissions.msg.offer_taken", "message key");
             h.assertValueEqual(ServerMissions.state(p).active().size(), 1, "missions after the second accept");
 
@@ -108,7 +104,7 @@ final class NetGameTests {
             h.assertValueEqual(ServerPayloadHandlers.accept(p, AcceptOffer.of(elsewhere, offer.offerId())),
                     ActionResult.IGNORED, "no board at the claimed position");
         } finally {
-            stopObserving.run();
+            sent.close();
             remove(h, p);
         }
         h.succeed();

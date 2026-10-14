@@ -1,0 +1,18 @@
+# Dev-only mod: the GameTests of Vanilla Plus Missions. Never shipped (only runGameTestServer loads it).
+modLoader="javafml"
+loaderVersion="[66,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="vpmissions_gametest"
+version="1.0.0"
+displayName="Vanilla Plus Missions GameTests"
+authors="José Bieco"
+description='''GameTests for Vanilla Plus Missions (development only).'''
+
+[[dependencies.vpmissions_gametest]]
+    modId="vpmissions"
+    mandatory=true
+    versionRange="[1,)"
+    ordering="AFTER"
+    side="BOTH"

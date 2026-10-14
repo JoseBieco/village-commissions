@@ -9,7 +9,6 @@ import com.josebieco.vpmissions.mc.config.VpmClientConfig;
 import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.data.Attachments;
 import com.josebieco.vpmissions.mc.data.MissionTemplateLoader;
-import com.josebieco.vpmissions.mc.gametest.VpmGameTests;
 import com.josebieco.vpmissions.mc.net.MissionSync;
 import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.registry.VpmBlockEntities;
@@ -38,7 +37,6 @@ public final class VpMissions {
         VpmItems.ITEMS.register(modBus);
         VpmBlockEntities.BLOCK_ENTITIES.register(modBus);
         VpmItems.registerCreativeTabListener();
-        VpmGameTests.TEST_FUNCTIONS.register(modBus);
         MissionTemplateLoader.register();
         Attachments.register();
         IssuerInteractions.register();

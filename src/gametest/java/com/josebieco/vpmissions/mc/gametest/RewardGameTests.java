@@ -21,7 +21,6 @@ import com.josebieco.vpmissions.mc.data.Attachments;
 import com.josebieco.vpmissions.mc.data.PlayerMissionAttachment;
 import com.josebieco.vpmissions.mc.net.ActionResult;
 import com.josebieco.vpmissions.mc.net.ServerPayloadHandlers;
-import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.net.payloads.MissionEvent;
 import com.josebieco.vpmissions.mc.net.payloads.SyncRank;
 import com.josebieco.vpmissions.mc.net.payloads.TurnIn;
@@ -31,7 +30,6 @@ import com.josebieco.vpmissions.mc.service.IssuerResolver;
 import com.josebieco.vpmissions.mc.service.LootPreview;
 import com.josebieco.vpmissions.mc.service.ServerMissions;
 import io.netty.buffer.Unpooled;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -298,8 +296,7 @@ final class RewardGameTests {
         BlockPos pos = placeBoard(h);
         Issuer board = IssuerResolver.board(level, pos);
         ServerPlayer p = h.makeMockServerPlayerInLevel();
-        List<Object> sent = new ArrayList<>();
-        Runnable stopObserving = VpmNetwork.observeSends((to, msg) -> { if (to == p) sent.add(msg); });
+        SentPayloads sent = SentPayloads.capture(p);
         try {
             p.setPos(Vec3.atCenterOf(pos).add(2, 0, 0));
             PlayerMissionState s = ServerMissions.state(p);
@@ -319,12 +316,12 @@ final class RewardGameTests {
             h.assertValueEqual(closed.getId(), m.getId(), "mission in history");
             h.assertValueEqual(closed.getStatus(), MissionStatus.EXPIRED, "status");
             h.assertTrue(closed.getRewardsGranted() == null, "no rewards recorded");
-            List<MissionEvent> events = sent.stream().filter(MissionEvent.class::isInstance).map(MissionEvent.class::cast).toList();
+            List<MissionEvent> events = sent.of(MissionEvent.class);
             h.assertValueEqual(events.stream().map(MissionEvent::type).toList(), List.of(MissionEvent.Type.EXPIRED),
                     "events sent");
             h.assertValueEqual(events.get(0).mission().orElseThrow().getId(), m.getId(), "expired event mission");
         } finally {
-            stopObserving.run();
+            sent.close();
             remove(h, p);
         }
         h.succeed();
@@ -336,8 +333,7 @@ final class RewardGameTests {
         BlockPos pos = placeBoard(h);
         Issuer board = IssuerResolver.board(level, pos);
         ServerPlayer p = h.makeMockServerPlayerInLevel();
-        List<Object> sent = new ArrayList<>();
-        Runnable stopObserving = VpmNetwork.observeSends((to, msg) -> { if (to == p) sent.add(msg); });
+        SentPayloads sent = SentPayloads.capture(p);
         try {
             // preset 9 points through the attachment's normal load path (restore constructor + CoreJson)
             CompoundTag saved = new CompoundTag();
@@ -356,16 +352,16 @@ final class RewardGameTests {
             h.assertValueEqual(ServerPayloadHandlers.turnIn(p, TurnIn.of(m.getId(), board)), ActionResult.OK, "turn in");
             h.assertValueEqual(ServerMissions.state(p).rankPoints(), 10, "rank points");
             h.assertValueEqual(ServerMissions.state(p).rank(), Rank.APPRENTICE, "rank");
-            List<MissionEvent> events = sent.stream().filter(MissionEvent.class::isInstance).map(MissionEvent.class::cast).toList();
+            List<MissionEvent> events = sent.of(MissionEvent.class);
             h.assertValueEqual(events.stream().map(MissionEvent::type).toList(),
                     List.of(MissionEvent.Type.TURNED_IN, MissionEvent.Type.RANK_UP), "events sent");
             h.assertValueEqual(events.get(1).rank(), Rank.APPRENTICE, "RANK_UP rank");
-            List<SyncRank> ranks = sent.stream().filter(SyncRank.class::isInstance).map(SyncRank.class::cast).toList();
+            List<SyncRank> ranks = sent.of(SyncRank.class);
             h.assertTrue(ranks.stream().anyMatch(r -> r.rankPoints() == 10
                     && r.stats().byStatus(MissionStatus.COMPLETED) == 1
                     && r.stats().completedByKind(ObjectiveKind.MINE_BLOCK) == 1), "SyncRank(10, 1 completed) sent");
         } finally {
-            stopObserving.run();
+            sent.close();
             remove(h, p);
         }
         h.succeed();

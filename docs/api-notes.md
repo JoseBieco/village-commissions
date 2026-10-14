@@ -562,7 +562,7 @@ Fontes: `net/minecraftforge/gametest/{GameTest,GameTestNamespace,GameTestPrefix,
 
 **Como declarar (funciona):** sistema vanilla data-driven.
 1. Função de teste num registro builtin vanilla: `DeferredRegister.create(Registries.TEST_FUNCTION, MODID)` com `Consumer<GameTestHelper>`.
-2. Instância de teste (registro de datapack `Registries.TEST_INSTANCE`): JSON em `src/main/resources/data/vpmissions/test_instance/<nome>.json`:
+2. Instância de teste (registro de datapack `Registries.TEST_INSTANCE`): JSON em `src/gametest/resources/data/vpmissions/test_instance/<nome>.json` (ver "Source set `gametest`" abaixo):
    ```json
    {
      "type": "minecraft:function",
@@ -602,7 +602,7 @@ Fontes: `net/minecraftforge/gametest/{GameTest,GameTestNamespace,GameTestPrefix,
 ```java
 public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
 public static final RegistryObject<Consumer<GameTestHelper>> SMOKE = TEST_FUNCTIONS.register("smoke", () -> MyTests::smoke);
-// construtor: TEST_FUNCTIONS.register(modBus);
+// construtor do @Mod de teste (VpmGameTestsMod, source set gametest): TEST_FUNCTIONS.register(context.getModBusGroup());
 
 public static void smoke(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
@@ -615,6 +615,16 @@ Saída real sem filtro: `2 tests are now running…`, `SMOKE: pool injection ok 
 Filtro por namespace (testado): no `build.gradle`, `register('gameTestServer') { args '--tests', 'vpmissions:*' }` → `1 tests are now running…`, `All 1 required tests passed :)`. **Atenção:** se nenhum teste casar, o servidor loga `Test selection matcher (vpmissions:*) found no tests` e a task **falha (exit 1)**. O filtro foi adicionado ao `build.gradle` na Tarefa 7, junto com os primeiros `test_instance` do mod.
 
 **Tarefa 10:** em `vpmissions:empty3x3x3` o bloco em `relative(x, 0, z)` **não** é sólido no momento do teste (um clique de colocação nele o substituiu). Para colocar blocos via `useItemOn`, ponha antes um bloco de apoio (`level.setBlockAndUpdate(below, STONE)`).
+
+### Source set `gametest` — testes fora do jar de release **[runtime ✔ fix final I1]**
+
+Fontes lidas: `forgegradle-7.0.40.jar` (`javap`): `MinecraftExtensionImpl$ForProjectImpl.finish`, `MinecraftDependencyImpl.handle`, `SlimeLauncherExec.register/exec`, `SlimeLauncherRunHelper.getDefaultSourceSets`; `bootstrap-2.1.8.jar` (`ForgeBootstrap.selectRuntimeModules`).
+
+- `net.minecraftforge.gradle.merge-source-sets=true` manda classes **e** recursos de cada source set para `build/sourceSets/<nome>` (um diretório por source set).
+- O FG registra as runs para **todo** source set cujo classpath contém a dependência do Minecraft (`gametestImplementation.extendsFrom implementation` basta): aparecem `runGametestGameTestServer`, `runGametestClient` etc. O classpath do `JavaExec` de cada run é `<sourceSet>.runtimeClasspath` (+ o Slime Launcher). `SlimeLauncherOptions.classpath(...)` **substitui** o classpath inteiro do `JavaExec` (quebra com `ClassNotFoundException: net.minecraftforge.launcher.Main`) — não usar. O bloco `mods { x { source ... } }` **não** agrupa diretórios no Forge 66 (nenhuma variável `MOD_CLASSES` é passada; a opção é ignorada).
+- O `ForgeBootstrap` trata cada entrada do classpath que tem `META-INF/mods.toml` como um mod; uma pasta sem `mods.toml` vira módulo comum (não enxerga o MC). Por isso o source set `gametest` é um **mod próprio, só de desenvolvimento**: `vpmissions_gametest` (`src/gametest/resources/META-INF/mods.toml` + `pack.mcmeta`, `@Mod` = `VpmGameTestsMod`, que registra `VpmGameTests.TEST_FUNCTIONS`). As funções continuam no namespace `vpmissions` (um `DeferredRegister` aceita qualquer namespace; o Forge não reclamou no log) e os dados de teste (`test_instance/*.json`, `structure/empty3x3x3.nbt`) ficam em `src/gametest/resources/data/vpmissions/`, então o filtro `--tests vpmissions:*` não mudou.
+- `build.gradle`: `sourceSets { gametest { compileClasspath += main.output; runtimeClasspath += main.output } }`, `configurations { gametestImplementation.extendsFrom implementation; gametestRuntimeOnly.extendsFrom runtimeOnly }` e, como o FG cria as tasks de run depois da avaliação (`tasks.named('runGameTestServer')` falha com "not found"), `tasks.withType(JavaExec).matching { it.name == 'runGameTestServer' }.configureEach { classpath(sourceSets.gametest.output) }`. Resultado: `./gradlew runGameTestServer` → `All 50 required tests passed :)`; `jar` usa só `main.output` → nenhum arquivo de teste no jar (verificado com `unzip -l`).
+- Captura de payloads S→C sem gancho no mod: `SentPayloads` (gametest) põe um `ChannelOutboundHandlerAdapter` no `EmbeddedChannel` do jogador mock (`player.connection.getConnection().channel().pipeline().addLast(...)`). Em `GameTestHelper.makeMockServerPlayerInLevel` o canal não tem encoder, então o handler vê o `ClientboundCustomPayloadPacket` com um `net.minecraftforge.network.ForgePayload` (`@ApiStatus.Internal`; `id()` = nome do canal, `write(buf)` grava `varint discriminador + mensagem`). Os discriminadores do `SimpleChannel` são sequenciais na ordem dos `addMain` (`nextIndex()`); `Channel.encode(FriendlyByteBuf, msg)` é público e serve para conferir o índice. `PacketDistributor.PLAYER` envia por `player.connection.getConnection().send(packet)` de forma síncrona (o `EmbeddedEventLoop` está sempre `inEventLoop`).
 
 ## 15. Injeção nas pools de jigsaw das vilas — DECISÃO **[runtime ✔]**
 
