@@ -52,6 +52,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
@@ -206,6 +207,13 @@ final class NetGameTests {
             h.assertValueEqual(s.active().size(), 0, "no active missions left");
             h.assertValueEqual(ServerPayloadHandlers.turnIn(p, TurnIn.of(UUID.randomUUID(), board)),
                     ActionResult.IGNORED, "unknown mission");
+
+            // M5: a custom name of any length still fits the size-capped C→S payloads that echo the issuer
+            villager.setCustomName(Component.literal("Very long name ".repeat(400)));
+            Issuer named = IssuerResolver.villager(villager).orElseThrow();
+            h.assertValueEqual(named.villagerName().length(), Issuer.MAX_VILLAGER_NAME, "clipped villager name");
+            roundTrip(h, AcceptOffer.STREAM_CODEC, AcceptOffer.of(named, UUID.randomUUID()));
+            roundTrip(h, TurnIn.STREAM_CODEC, TurnIn.of(UUID.randomUUID(), named));
         } finally {
             remove(h, p);
         }
