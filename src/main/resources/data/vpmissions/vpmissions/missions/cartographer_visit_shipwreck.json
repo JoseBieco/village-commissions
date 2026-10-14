@@ -1,0 +1,30 @@
+{
+  "objective": {
+    "type": "vpmissions:visit",
+    "target": "#minecraft:shipwreck",
+    "count": {
+      "min": 15,
+      "max": 30
+    }
+  },
+  "tier": "rare",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:cartographer",
+    "minecraft:fisherman"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 5,
+    "max": 9
+  },
+  "rewards": {
+    "xp": {
+      "min": 400,
+      "max": 700
+    },
+    "loot_table": "vpmissions:rewards/rare"
+  }
+}

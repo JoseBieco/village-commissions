@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec2;
 /** Task 12 GameTests: the {@code /vpmissions} admin commands, run through the real dispatcher. */
 @SuppressWarnings("removal") // makeMockServerPlayerInLevel: the only in-level mock player in 26.3 (api-notes §14)
 final class CommandGameTests {
-    private static final String TEMPLATE = "vpmissions:test_mine_iron";
+    private static final String TEMPLATE = "vpmissions:mine_iron";
     private static final BlockPos REL = new BlockPos(1, 1, 1);
 
     private CommandGameTests() {}

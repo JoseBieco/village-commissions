@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:kill_entity",
+    "target": "minecraft:witch",
+    "count": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:cleric"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:fish_item",
+    "target": "minecraft:tropical_fish",
+    "count": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "tier": "rare",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:fisherman"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 5,
+    "max": 9
+  },
+  "rewards": {
+    "xp": {
+      "min": 400,
+      "max": 700
+    },
+    "loot_table": "vpmissions:rewards/rare"
+  }
+}

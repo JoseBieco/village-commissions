@@ -1,0 +1,26 @@
+{
+  "objective": {
+    "type": "vpmissions:breed_animal",
+    "target": "minecraft:horse",
+    "count": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "board"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

@@ -3,6 +3,7 @@ package com.josebieco.vpmissions.core.template;
 import com.josebieco.vpmissions.core.model.OfferSource;
 import com.josebieco.vpmissions.core.model.Tier;
 import java.util.*;
+import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 /** Immutable lookup of templates. Results are ordered by id so generation is deterministic. */
@@ -33,6 +34,11 @@ public final class TemplateIndex {
 
     /** Every template, ordered by id. */
     public List<MissionTemplate> all() { return sorted; }
+
+    /** A view without the templates matching {@code excluded}; this index is unchanged. */
+    public TemplateIndex without(Predicate<MissionTemplate> excluded) {
+        return of(sorted.stream().filter(t -> !excluded.test(t)).toList());
+    }
 
     public int size() { return byId.size(); }
 }

@@ -3,7 +3,13 @@ package com.josebieco.vpmissions.mc.gametest;
 import com.josebieco.vpmissions.VpMissions;
 import com.josebieco.vpmissions.core.model.Issuer;
 import com.josebieco.vpmissions.core.model.IssuerType;
+import com.josebieco.vpmissions.core.gen.MissionGenerator;
+import com.josebieco.vpmissions.core.gen.OfferContext;
 import com.josebieco.vpmissions.core.model.MissionOffer;
+import com.josebieco.vpmissions.core.model.ObjectiveKind;
+import com.josebieco.vpmissions.core.model.OfferSource;
+import com.josebieco.vpmissions.core.template.TemplateIndex;
+import com.josebieco.vpmissions.mc.data.MissionTemplateLoader;
 import com.josebieco.vpmissions.mc.board.MissionBoardBlock;
 import com.josebieco.vpmissions.mc.board.MissionBoardBlockEntity;
 import com.josebieco.vpmissions.mc.board.OfferStore;
@@ -205,6 +211,40 @@ final class BoardGameTests {
             h.getLevel().getServer().getPlayerList().remove(player);
         }
         h.succeed();
+    }
+
+    /**
+     * Bundled content is loaded, and enableBossMissions=false removes boss templates from generation (ruling R20)
+     * while true keeps them: over many board seeds, boss offers appear only when enabled.
+     */
+    static void bossFilterAppliesToGeneration(GameTestHelper h) {
+        h.assertTrue(MissionTemplateLoader.current().size() >= 40, "bundled templates loaded");
+        boolean enabled = VpmServerConfig.ENABLE_BOSS_MISSIONS.get();
+        try {
+            VpmServerConfig.ENABLE_BOSS_MISSIONS.set(false);
+            TemplateIndex off = OfferStore.generationIndex();
+            h.assertTrue(off.all().stream().noneMatch(t -> t.kind() == ObjectiveKind.KILL_BOSS), "boss templates filtered");
+            h.assertTrue(off.size() > 0 && off.size() < MissionTemplateLoader.current().size(), "only bosses removed");
+            h.assertFalse(bossOfferSeen(off), "no boss offer when disabled");
+
+            VpmServerConfig.ENABLE_BOSS_MISSIONS.set(true);
+            TemplateIndex on = OfferStore.generationIndex();
+            h.assertValueEqual(on.size(), MissionTemplateLoader.current().size(), "nothing filtered when enabled");
+            h.assertTrue(bossOfferSeen(on), "boss offers are generated when enabled");
+        } finally {
+            VpmServerConfig.ENABLE_BOSS_MISSIONS.set(enabled);
+        }
+        h.succeed();
+    }
+
+    private static boolean bossOfferSeen(TemplateIndex index) {
+        for (long seed = 0; seed < 400; seed++) {
+            OfferContext ctx = new OfferContext(OfferSource.BOARD, null, 0, seed, 6);
+            if (MissionGenerator.generate(ctx, index).stream().anyMatch(o -> o.objective().kind() == ObjectiveKind.KILL_BOSS)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The shaped recipe (PPP / WBW / WWW) and the block loot table are loaded from the mod's data. */

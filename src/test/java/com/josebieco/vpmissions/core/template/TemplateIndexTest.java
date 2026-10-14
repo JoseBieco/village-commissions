@@ -38,4 +38,11 @@ class TemplateIndexTest {
     @Test void allIsSortedById() {
         assertEquals(List.of(bothCommon, boardCommon, boardRare, smithCommon), idx.all());
     }
+
+    @Test void withoutDropsMatchingTemplatesOnly() {
+        TemplateIndex rest = idx.without(x -> x.tier() == Tier.RARE);
+        assertEquals(List.of(bothCommon, boardCommon, smithCommon), rest.all());
+        assertTrue(rest.get("r").isEmpty());
+        assertEquals(4, idx.size());
+    }
 }

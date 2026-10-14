@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:craft_item",
+    "target": "minecraft:iron_chestplate",
+    "count": {
+      "min": 2,
+      "max": 3
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:armorer"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

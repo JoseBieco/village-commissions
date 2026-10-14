@@ -1,0 +1,26 @@
+{
+  "objective": {
+    "type": "vpmissions:collect_item",
+    "target": "minecraft:netherite_ingot",
+    "count": {
+      "min": 1,
+      "max": 3
+    }
+  },
+  "tier": "epic",
+  "sources": [
+    "board"
+  ],
+  "weight": 6,
+  "time_limit_days": {
+    "min": 8,
+    "max": 14
+  },
+  "rewards": {
+    "xp": {
+      "min": 1000,
+      "max": 1500
+    },
+    "loot_table": "vpmissions:rewards/epic"
+  }
+}

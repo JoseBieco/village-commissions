@@ -1,0 +1,26 @@
+{
+  "objective": {
+    "type": "vpmissions:kill_boss",
+    "target": "minecraft:ender_dragon",
+    "count": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "tier": "legendary",
+  "sources": [
+    "board"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 14,
+    "max": 30
+  },
+  "rewards": {
+    "xp": {
+      "min": 3000,
+      "max": 5000
+    },
+    "loot_table": "vpmissions:rewards/legendary"
+  }
+}

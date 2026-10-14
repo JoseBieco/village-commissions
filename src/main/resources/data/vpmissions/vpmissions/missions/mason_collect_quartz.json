@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:collect_item",
+    "target": "minecraft:quartz",
+    "count": {
+      "min": 16,
+      "max": 32
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:mason"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

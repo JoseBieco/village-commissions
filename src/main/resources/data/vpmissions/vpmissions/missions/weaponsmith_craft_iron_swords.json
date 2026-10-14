@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:craft_item",
+    "target": "minecraft:iron_sword",
+    "count": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:weaponsmith"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "objective": {
+    "type": "vpmissions:mine_block",
+    "target": "#minecraft:coal_ores",
+    "count": {
+      "min": 24,
+      "max": 48
+    }
+  },
+  "tier": "common",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:toolsmith",
+    "minecraft:weaponsmith"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 3,
+    "max": 5
+  },
+  "rewards": {
+    "xp": {
+      "min": 50,
+      "max": 100
+    },
+    "loot_table": "vpmissions:rewards/common"
+  }
+}

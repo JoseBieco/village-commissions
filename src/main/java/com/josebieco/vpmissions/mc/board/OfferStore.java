@@ -8,7 +8,9 @@ import com.josebieco.vpmissions.core.gen.OfferSeeds;
 import com.josebieco.vpmissions.core.json.CoreJson;
 import com.josebieco.vpmissions.core.model.Issuer;
 import com.josebieco.vpmissions.core.model.MissionOffer;
+import com.josebieco.vpmissions.core.model.ObjectiveKind;
 import com.josebieco.vpmissions.core.model.OfferSource;
+import com.josebieco.vpmissions.core.template.TemplateIndex;
 import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.data.Attachments;
 import com.josebieco.vpmissions.mc.data.MissionTemplateLoader;
@@ -40,6 +42,15 @@ public final class OfferStore {
     }
 
     private OfferStore() {}
+
+    /**
+     * The templates offers are generated from. With {@code enableBossMissions=false} boss templates are left out
+     * (ruling R20: this only filters generation; accepted boss missions are still credited).
+     */
+    public static TemplateIndex generationIndex() {
+        TemplateIndex all = MissionTemplateLoader.current();
+        return VpmServerConfig.ENABLE_BOSS_MISSIONS.get() ? all : all.without(t -> t.kind() == ObjectiveKind.KILL_BOSS);
+    }
 
     /** The issuer's current offers (generated or refreshed for the current cycle); empty if the issuer is gone. */
     public static List<MissionOffer> offersFor(ServerLevel l, Issuer issuer) {
@@ -80,7 +91,7 @@ public final class OfferStore {
         if (r.holder().cycle() != cycle) {
             long seed = OfferSeeds.seed(l.getSeed(), r.issuerKey(), cycle);
             OfferContext ctx = new OfferContext(r.source(), r.profession(), r.villagerLevel(), seed, r.slots());
-            r.holder().set(MissionGenerator.generate(ctx, MissionTemplateLoader.current()), cycle);
+            r.holder().set(MissionGenerator.generate(ctx, generationIndex()), cycle);
         }
         return r.holder().offers();
     }

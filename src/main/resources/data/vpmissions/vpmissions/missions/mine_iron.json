@@ -1,0 +1,32 @@
+{
+  "objective": {
+    "type": "vpmissions:mine_block",
+    "target": "#minecraft:iron_ores",
+    "count": {
+      "min": 16,
+      "max": 32
+    }
+  },
+  "tier": "common",
+  "sources": [
+    "board",
+    "villager"
+  ],
+  "professions": [
+    "minecraft:armorer",
+    "minecraft:toolsmith",
+    "minecraft:weaponsmith"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 3,
+    "max": 5
+  },
+  "rewards": {
+    "xp": {
+      "min": 50,
+      "max": 100
+    },
+    "loot_table": "vpmissions:rewards/common"
+  }
+}

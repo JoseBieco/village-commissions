@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:fish_item",
+    "target": "minecraft:salmon",
+    "count": {
+      "min": 8,
+      "max": 16
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:fisherman"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

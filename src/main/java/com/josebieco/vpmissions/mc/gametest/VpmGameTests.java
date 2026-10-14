@@ -73,6 +73,8 @@ public final class VpmGameTests {
             TEST_FUNCTIONS.register("replaced_board_gets_fresh_offers", () -> BoardGameTests::replacedBoardGetsFreshOffers);
     public static final RegistryObject<Consumer<GameTestHelper>> BOARD_CONTENT_LOADED =
             TEST_FUNCTIONS.register("board_content_loaded", () -> BoardGameTests::boardContentLoaded);
+    public static final RegistryObject<Consumer<GameTestHelper>> BOSS_FILTER_APPLIES_TO_GENERATION =
+            TEST_FUNCTIONS.register("boss_filter_applies_to_generation", () -> BoardGameTests::bossFilterAppliesToGeneration);
     public static final RegistryObject<Consumer<GameTestHelper>> WALL_BOARD_NEEDS_SUPPORT =
             TEST_FUNCTIONS.register("wall_board_needs_support", () -> BoardGameTests::wallBoardNeedsSupport);
     public static final RegistryObject<Consumer<GameTestHelper>> ACCEPT_VIA_HANDLER_VALIDATES =
@@ -147,8 +149,8 @@ public final class VpmGameTests {
 
     /** The example template shipped in data/vpmissions/vpmissions/missions is loaded and indexed by "<ns>:<path>". */
     public static void templatesLoaded(GameTestHelper h) {
-        Optional<MissionTemplate> t = MissionTemplateLoader.current().get("vpmissions:test_mine_iron");
-        h.assertTrue(t.isPresent(), "template vpmissions:test_mine_iron not loaded");
+        Optional<MissionTemplate> t = MissionTemplateLoader.current().get("vpmissions:mine_iron");
+        h.assertTrue(t.isPresent(), "template vpmissions:mine_iron not loaded");
         h.assertValueEqual(t.get().kind(), ObjectiveKind.MINE_BLOCK, "kind");
         h.assertValueEqual(t.get().target(), "#minecraft:iron_ores", "target");
         h.assertValueEqual(t.get().tier(), Tier.COMMON, "tier");
@@ -192,7 +194,7 @@ public final class VpmGameTests {
         MissionInstance m = s.active().get(0);
         h.assertValueEqual(m.getId(), expected.getId(), "mission id " + when);
         h.assertValueEqual(m.getProgress(), 3, "progress " + when);
-        h.assertValueEqual(m.getTemplateId(), "vpmissions:test_mine_iron", "template " + when);
+        h.assertValueEqual(m.getTemplateId(), "vpmissions:mine_iron", "template " + when);
     }
 
     /** Ruling R12: an unreadable stored state (unknown version or corrupt) is written back untouched. */
@@ -263,7 +265,7 @@ public final class VpmGameTests {
     }
 
     private static MissionOffer sampleOffer() {
-        return new MissionOffer(UUID.randomUUID(), "vpmissions:test_mine_iron",
+        return new MissionOffer(UUID.randomUUID(), "vpmissions:mine_iron",
                 new ObjectiveSpec(ObjectiveKind.MINE_BLOCK, "#minecraft:iron_ores", 16), Tier.COMMON,
                 new RewardSpec(80, "vpmissions:rewards/common"), 72000L, Rank.NOVICE);
     }

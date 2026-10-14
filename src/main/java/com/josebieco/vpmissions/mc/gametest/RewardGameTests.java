@@ -403,7 +403,7 @@ final class RewardGameTests {
     }
 
     private static MissionOffer offer(ObjectiveKind kind, String target, int count, Tier tier, int xp, long timeLimit) {
-        return new MissionOffer(UUID.randomUUID(), "vpmissions:test_mine_iron", new ObjectiveSpec(kind, target, count),
+        return new MissionOffer(UUID.randomUUID(), "vpmissions:mine_iron", new ObjectiveSpec(kind, target, count),
                 tier, new RewardSpec(xp, "vpmissions:rewards/" + tier.id()), timeLimit, Rank.NOVICE);
     }
 

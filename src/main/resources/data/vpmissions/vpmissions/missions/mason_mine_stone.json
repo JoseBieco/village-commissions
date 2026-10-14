@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:mine_block",
+    "target": "#minecraft:base_stone_overworld",
+    "count": {
+      "min": 48,
+      "max": 96
+    }
+  },
+  "tier": "common",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:mason"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 3,
+    "max": 5
+  },
+  "rewards": {
+    "xp": {
+      "min": 50,
+      "max": 100
+    },
+    "loot_table": "vpmissions:rewards/common"
+  }
+}

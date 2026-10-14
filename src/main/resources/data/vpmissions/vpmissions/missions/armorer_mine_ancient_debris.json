@@ -1,0 +1,30 @@
+{
+  "objective": {
+    "type": "vpmissions:mine_block",
+    "target": "minecraft:ancient_debris",
+    "count": {
+      "min": 4,
+      "max": 8
+    }
+  },
+  "tier": "epic",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:armorer",
+    "minecraft:toolsmith"
+  ],
+  "weight": 6,
+  "time_limit_days": {
+    "min": 8,
+    "max": 14
+  },
+  "rewards": {
+    "xp": {
+      "min": 1000,
+      "max": 1500
+    },
+    "loot_table": "vpmissions:rewards/epic"
+  }
+}

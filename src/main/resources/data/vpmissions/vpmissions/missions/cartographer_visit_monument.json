@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:visit",
+    "target": "minecraft:monument",
+    "count": {
+      "min": 30,
+      "max": 60
+    }
+  },
+  "tier": "epic",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:cartographer"
+  ],
+  "weight": 6,
+  "time_limit_days": {
+    "min": 8,
+    "max": 14
+  },
+  "rewards": {
+    "xp": {
+      "min": 1000,
+      "max": 1500
+    },
+    "loot_table": "vpmissions:rewards/epic"
+  }
+}

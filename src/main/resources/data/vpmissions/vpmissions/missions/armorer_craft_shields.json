@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:craft_item",
+    "target": "minecraft:shield",
+    "count": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "tier": "common",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:armorer"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 3,
+    "max": 5
+  },
+  "rewards": {
+    "xp": {
+      "min": 50,
+      "max": 100
+    },
+    "loot_table": "vpmissions:rewards/common"
+  }
+}

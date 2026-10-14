@@ -1,0 +1,26 @@
+{
+  "objective": {
+    "type": "vpmissions:collect_item",
+    "target": "minecraft:emerald",
+    "count": {
+      "min": 12,
+      "max": 24
+    }
+  },
+  "tier": "rare",
+  "sources": [
+    "board"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 5,
+    "max": 9
+  },
+  "rewards": {
+    "xp": {
+      "min": 400,
+      "max": 700
+    },
+    "loot_table": "vpmissions:rewards/rare"
+  }
+}

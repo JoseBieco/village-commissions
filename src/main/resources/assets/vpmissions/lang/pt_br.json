@@ -112,5 +112,19 @@
   "vpmissions.kind.breed_animal": "Criação",
   "vpmissions.dimension.minecraft.overworld": "Superfície",
   "vpmissions.dimension.minecraft.the_nether": "Nether",
-  "vpmissions.dimension.minecraft.the_end": "O End"
+  "vpmissions.dimension.minecraft.the_end": "O End",
+  "vpmissions.config.boardOfferCount": "Ofertas por Quadro / Villager",
+  "vpmissions.config.offerRefreshDays": "Renovação das Ofertas (dias)",
+  "vpmissions.config.xpMultiplier": "Multiplicador de XP das Recompensas",
+  "vpmissions.config.maxHistory": "Máximo de Missões no Histórico",
+  "vpmissions.config.ignorePlayerPlaced": "Ignorar Blocos Colocados por Jogadores",
+  "vpmissions.config.enableBossMissions": "Ativar Missões de Chefe",
+  "vpmissions.config.bossParticipationRadius": "Raio de Participação em Chefes",
+  "vpmissions.config.hudEnabled": "Mostrar HUD de Missões",
+  "vpmissions.config.hudAnchor": "Âncora do HUD",
+  "vpmissions.config.hudOffsetX": "Deslocamento Horizontal do HUD",
+  "vpmissions.config.hudOffsetY": "Deslocamento Vertical do HUD",
+  "vpmissions.config.hudCompact": "HUD Compacto",
+  "vpmissions.config.hudMaxLines": "Máximo de Linhas do HUD",
+  "vpmissions.config.hudShowTitle": "Mostrar Título do HUD"
 }

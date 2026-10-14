@@ -1,0 +1,26 @@
+{
+  "objective": {
+    "type": "vpmissions:visit",
+    "target": "minecraft:ancient_city",
+    "count": {
+      "min": 30,
+      "max": 60
+    }
+  },
+  "tier": "epic",
+  "sources": [
+    "board"
+  ],
+  "weight": 8,
+  "time_limit_days": {
+    "min": 8,
+    "max": 14
+  },
+  "rewards": {
+    "xp": {
+      "min": 1000,
+      "max": 1500
+    },
+    "loot_table": "vpmissions:rewards/epic"
+  }
+}

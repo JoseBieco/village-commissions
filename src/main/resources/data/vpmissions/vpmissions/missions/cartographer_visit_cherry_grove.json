@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:visit",
+    "target": "minecraft:cherry_grove",
+    "count": {
+      "min": 20,
+      "max": 40
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:cartographer"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

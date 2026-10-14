@@ -1,0 +1,30 @@
+{
+  "objective": {
+    "type": "vpmissions:kill_entity",
+    "target": "minecraft:pillager",
+    "count": {
+      "min": 6,
+      "max": 12
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:weaponsmith",
+    "minecraft:armorer"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

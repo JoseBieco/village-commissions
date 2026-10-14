@@ -1,0 +1,29 @@
+{
+  "objective": {
+    "type": "vpmissions:collect_item",
+    "target": "minecraft:cooked_porkchop",
+    "count": {
+      "min": 24,
+      "max": 48
+    }
+  },
+  "tier": "uncommon",
+  "sources": [
+    "villager"
+  ],
+  "professions": [
+    "minecraft:butcher"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 4,
+    "max": 7
+  },
+  "rewards": {
+    "xp": {
+      "min": 150,
+      "max": 300
+    },
+    "loot_table": "vpmissions:rewards/uncommon"
+  }
+}

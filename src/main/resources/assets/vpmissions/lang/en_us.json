@@ -112,5 +112,19 @@
   "vpmissions.kind.breed_animal": "Breed",
   "vpmissions.dimension.minecraft.overworld": "Overworld",
   "vpmissions.dimension.minecraft.the_nether": "Nether",
-  "vpmissions.dimension.minecraft.the_end": "The End"
+  "vpmissions.dimension.minecraft.the_end": "The End",
+  "vpmissions.config.boardOfferCount": "Offers per Board / Villager",
+  "vpmissions.config.offerRefreshDays": "Offer Refresh (days)",
+  "vpmissions.config.xpMultiplier": "XP Reward Multiplier",
+  "vpmissions.config.maxHistory": "Maximum Mission History",
+  "vpmissions.config.ignorePlayerPlaced": "Ignore Player-Placed Blocks",
+  "vpmissions.config.enableBossMissions": "Enable Boss Missions",
+  "vpmissions.config.bossParticipationRadius": "Boss Participation Radius",
+  "vpmissions.config.hudEnabled": "Show Mission HUD",
+  "vpmissions.config.hudAnchor": "HUD Anchor",
+  "vpmissions.config.hudOffsetX": "HUD Horizontal Offset",
+  "vpmissions.config.hudOffsetY": "HUD Vertical Offset",
+  "vpmissions.config.hudCompact": "Compact HUD",
+  "vpmissions.config.hudMaxLines": "HUD Maximum Lines",
+  "vpmissions.config.hudShowTitle": "Show HUD Title"
 }

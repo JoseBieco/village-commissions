@@ -78,7 +78,7 @@ final class NetGameTests {
             h.assertValueEqual(screens.size(), 1, "screens sent on open");
             h.assertFalse(screens.get(0).refresh(), "opening is not a refresh");
 
-            MissionOffer offer = OfferStore.offersFor(level, issuer).get(0);
+            MissionOffer offer = noviceBoardOffers(level, pos, issuer).get(0);
             AcceptOffer msg = AcceptOffer.of(issuer, offer.offerId());
 
             p.setPos(Vec3.atCenterOf(pos).add(20, 0, 0));
@@ -124,7 +124,7 @@ final class NetGameTests {
         try {
             a.setPos(Vec3.atCenterOf(pos).add(2, 0, 0));
             b.setPos(Vec3.atCenterOf(pos).add(-2, 0, 0));
-            List<MissionOffer> offers = OfferStore.offersFor(level, issuer);
+            List<MissionOffer> offers = noviceBoardOffers(level, pos, issuer);
             h.assertTrue(offers.size() >= 4, "board has at least 4 offers");
             AcceptOffer first = AcceptOffer.of(issuer, offers.get(0).offerId());
 
@@ -158,7 +158,7 @@ final class NetGameTests {
             Vec3 near = Vec3.atCenterOf(pos).add(2, 0, 0);
             p.setPos(near);
             h.assertValueEqual(ServerPayloadHandlers.accept(p, AcceptOffer.of(board,
-                    OfferStore.offersFor(level, board).get(0).offerId())), ActionResult.OK, "accept board offer");
+                    noviceBoardOffers(level, pos, board).get(0).offerId())), ActionResult.OK, "accept board offer");
             h.assertValueEqual(ServerPayloadHandlers.accept(p, AcceptOffer.of(villagerIssuer,
                     OfferStore.offersFor(level, villagerIssuer).get(0).offerId())), ActionResult.OK, "accept villager offer");
             PlayerMissionState s = ServerMissions.state(p);
@@ -328,7 +328,7 @@ final class NetGameTests {
             if (!(level.getBlockEntity(pos) instanceof MissionBoardBlockEntity board)) {
                 throw new IllegalStateException("no mission board block entity");
             }
-            MissionOffer high = new MissionOffer(UUID.randomUUID(), "vpmissions:test_mine_iron",
+            MissionOffer high = new MissionOffer(UUID.randomUUID(), "vpmissions:mine_iron",
                     new ObjectiveSpec(ObjectiveKind.MINE_BLOCK, "minecraft:iron_ore", 16), Tier.UNCOMMON,
                     new RewardSpec(200, "vpmissions:rewards/uncommon"), 72000L, Rank.APPRENTICE);
             board.set(List.of(high), board.cycle());
@@ -495,12 +495,27 @@ final class NetGameTests {
         h.getLevel().getServer().getPlayerList().remove(p);
     }
 
+    /**
+     * Replaces the board's generated offers with four novice-rank ones: the bundled templates make generated offers
+     * span every tier, but these tests exercise accepting, not generation.
+     */
+    private static List<MissionOffer> noviceBoardOffers(ServerLevel level, BlockPos pos, Issuer issuer) {
+        OfferStore.offersFor(level, issuer); // fixes the current cycle
+        if (!(level.getBlockEntity(pos) instanceof MissionBoardBlockEntity board)) {
+            throw new IllegalStateException("no mission board block entity");
+        }
+        List<MissionOffer> offers = List.of(offer("minecraft:iron_ore"), offer("minecraft:coal_ore"),
+                offer("minecraft:gold_ore"), offer("minecraft:copper_ore"));
+        board.set(offers, board.cycle());
+        return offers;
+    }
+
     private static Issuer boardIssuer() {
         return new Issuer(IssuerType.BOARD, "minecraft:overworld", 0L, null, null, null);
     }
 
     private static MissionOffer offer(String target) {
-        return new MissionOffer(UUID.randomUUID(), "vpmissions:test_mine_iron",
+        return new MissionOffer(UUID.randomUUID(), "vpmissions:mine_iron",
                 new ObjectiveSpec(ObjectiveKind.MINE_BLOCK, target, 16), Tier.COMMON,
                 new RewardSpec(80, "vpmissions:rewards/common"), 72000L, Rank.NOVICE);
     }

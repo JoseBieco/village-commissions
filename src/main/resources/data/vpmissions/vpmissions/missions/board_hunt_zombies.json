@@ -1,0 +1,26 @@
+{
+  "objective": {
+    "type": "vpmissions:kill_entity",
+    "target": "#minecraft:zombies",
+    "count": {
+      "min": 20,
+      "max": 40
+    }
+  },
+  "tier": "common",
+  "sources": [
+    "board"
+  ],
+  "weight": 10,
+  "time_limit_days": {
+    "min": 3,
+    "max": 5
+  },
+  "rewards": {
+    "xp": {
+      "min": 50,
+      "max": 100
+    },
+    "loot_table": "vpmissions:rewards/common"
+  }
+}
