@@ -263,6 +263,12 @@ static void render(GuiGraphicsExtractor g, DeltaTracker dt) {
 }
 ```
 
+**[compilado ✔ Tarefa 14]** Fontes: `client/gui/Hud.java` (`displayScoreboardSidebar`), `client/Options.java`, `ChatFormatting.java`, `components/toasts/{RecipeToast,ToastManager}.java`, `network/chat/{CommonComponents,FormattedText}.java`.
+- `mc.options.getBackgroundColor(0.3F)` = `0x4C000000` com a opacidade padrão (o scoreboard usa isso; segue a opção de opacidade do fundo de texto). Antes de desenhar, o scoreboard chama `graphics.nextStratum()`; o HUD do mod faz o mesmo.
+- `ChatFormatting` em 26.3 **não tem** `getColor()` (só código/`toString`): para colorir texto use `component.withStyle(ChatFormatting.X)` e passe `-1` a `text(...)`.
+- Item em escala: `g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(0.5F, 0.5F); g.fakeItem(stack, 0, 0); g.pose().popMatrix();` (padrão de `RecipeToast`, `Matrix3x2fStack` do JOML).
+- Cortar com reticências: `font.substrByWidth(text, w - font.width(CommonComponents.ELLIPSIS))` + `FormattedText.composite(head, CommonComponents.ELLIPSIS)` + `Language.getInstance().getVisualOrder(...)`.
+
 ## 7. Screen, AbstractWidget, sprites, toasts
 
 Fontes: `net/minecraft/client/gui/screens/Screen.java`, `components/{AbstractWidget,Button,Tooltip}.java`, `components/events/GuiEventListener.java`, `client/input/MouseButtonEvent.java`, `GuiGraphicsExtractor.java`, `screens/inventory/MerchantScreen.java`, `screens/advancements/{AdvancementTabType,AdvancementWidgetType,AdvancementWidget,AdvancementsScreen}.java`, `components/toasts/{Toast,ToastManager,AdvancementToast}.java`.
@@ -316,6 +322,7 @@ final class MissionToast implements Toast {
 Minecraft.getInstance().gui.toastManager().addToast(new MissionToast());
 ```
 Cores em `text(...)` são ARGB: use alfa `0xFF` (ex.: `0xFFFFFFFF`), ou `-1` para branco.
+- Sons de toast **[Tarefa 14]**: o `ToastManager` toca `getSoundEvent()` (padrão `null`) quando o toast sai da fila e ganha um slot, e os sons de entrada/saída (`Toast.Visibility.SHOW/HIDE` → `UI_TOAST_IN/OUT`); um toast que não sobrescreve `getSoundEvent()` não repete sons do servidor (R22). Cores do título do `AdvancementToast`: `-256` (`0xFFFFFF00`, tarefa/meta) e `-30465` (`0xFFFF88FF`, desafio); texto dividido em 125 px; com 2+ linhas o título some em 1,5 s e o corpo aparece (fade de 300 ms).
 
 **[compilado ✔ Tarefa 13]** Fontes: `client/gui/{Gui,Font}.java`, `screens/Screen.java`, `components/{AbstractWidget,AbstractButton,WidgetTooltipHolder}.java`, `world/item/SpawnEggItem.java`, `network/chat/Component.java`, `util/Util.java`, `core/{Registry,HolderGetter,DefaultedMappedRegistry}.java`, `world/entity/npc/villager/VillagerProfession.java`.
 - Ciclo de vida: `gui.setScreen(s)` chama `old.removed()` e depois `s.added()`; `init()` roda de novo a cada resize (`rebuildWidgets` → `clearWidgets` + `init`), então assinaturas/listeners vão em `added()`/`removed()`, não em `init()`. `Screen.tick()` roda a cada tick do cliente.
@@ -371,6 +378,8 @@ TickEvent.ClientTickEvent.Post.BUS.addListener(e -> {
     while (OPEN_JOURNAL.consumeClick()) if (mc.player != null && mc.gui.screen() == null) mc.gui.setScreen(new JournalScreen());
 });
 ```
+
+**[compilado ✔ Tarefa 14]** O nome da tecla (1º argumento) é uma chave de tradução livre — o mod usa as do brief, `vpmissions.key.journal` / `vpmissions.key.toggle_hud`. Só a categoria é forçada: `KeyMapping.Category.register(vpmissions:missions)` → `key.category.vpmissions.missions` (o brief pedia `vpmissions.key.category`, impossível em 26.3). `Category.register` lança `IllegalArgumentException` se o mesmo id for registrado duas vezes (guarde-o num `static final`).
 
 ## 10. Eventos
 

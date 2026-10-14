@@ -49,5 +49,15 @@
   "vpmissions.rank.adventurer": "Adventurer",
   "vpmissions.rank.veteran": "Veteran",
   "vpmissions.rank.hero": "Hero",
-  "vpmissions.rank.legend": "Legend"
+  "vpmissions.rank.legend": "Legend",
+  "vpmissions.hud.title": "Missions",
+  "vpmissions.toast.accepted": "Mission Accepted!",
+  "vpmissions.toast.ready": "Mission Ready!",
+  "vpmissions.toast.turned_in": "Mission Complete!",
+  "vpmissions.toast.expired": "Mission Expired",
+  "vpmissions.toast.rank_up": "Rank Up!",
+  "vpmissions.toast.rank_up.body": "You are now %s",
+  "key.category.vpmissions.missions": "Vanilla Plus Missions",
+  "vpmissions.key.journal": "Mission Journal",
+  "vpmissions.key.toggle_hud": "Toggle Mission HUD"
 }

@@ -1,6 +1,8 @@
 package com.josebieco.vpmissions;
 
 import com.josebieco.vpmissions.client.ClientPayloadHandler;
+import com.josebieco.vpmissions.client.VpmKeybinds;
+import com.josebieco.vpmissions.client.hud.MissionHudOverlay;
 import com.josebieco.vpmissions.mc.command.VpmCommands;
 import com.josebieco.vpmissions.mc.config.VpmClientConfig;
 import com.josebieco.vpmissions.mc.config.VpmServerConfig;
@@ -43,7 +45,11 @@ public final class VpMissions {
         MissionSync.register();
         VpmCommands.register();
         ExpiryTicker.register();
-        if (FMLEnvironment.dist.isClient()) ClientPayloadHandler.install(); // client classes only load on the client
+        if (FMLEnvironment.dist.isClient()) { // client classes only load on the client
+            ClientPayloadHandler.install();
+            MissionHudOverlay.register();
+            VpmKeybinds.register();
+        }
 
         context.registerConfig(ModConfig.Type.SERVER, VpmServerConfig.SPEC);
         context.registerConfig(ModConfig.Type.CLIENT, VpmClientConfig.SPEC);

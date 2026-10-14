@@ -87,3 +87,17 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] Quadro sem ofertas e sem missões a entregar → "No missions available right now." / "Nenhuma missão disponível no momento.".
 - [ ] GUI scale 1, 2, 3, 4 e Auto, e redimensionar a janela com a tela aberta: tudo dentro da textura, textos sem sobrepor botões/slots, seleção mantida.
 - [ ] Repetir a verificação de textos com o idioma em en_us e em pt_br (nenhuma chave crua `vpmissions.*` visível).
+
+## Tarefa 14 — HUD de missões, toasts e teclas
+
+- [ ] Com 1–3 missões ativas: painel no canto superior direito (padrão), fundo preto translúcido igual ao do scoreboard, título "Missions" / "Missões" com faixa um pouco mais escura; cada linha = ícone 16 px do alvo + descrição + `atual/total`.
+- [ ] Cores: ativa branca; pronta (`/vpmissions complete`) verde; missão com menos de 1 dia de jogo até o prazo (`/time add` até faltar < 24000 ticks) amarela; pronta continua verde mesmo perto do prazo.
+- [ ] `hudMaxLines` = 2 com 4 missões → 2 linhas + linha `+2`. `hudShowTitle=false` some o título. `hudCompact=true` → ícone 8 px + só o contador.
+- [ ] Descrição longa (ex.: alvo de tag com nome comprido) é cortada com "..." e o contador continua alinhado à direita.
+- [ ] As 9 âncoras (`hudAnchor` no `vpmissions-client.toml`) com deslocamento 0 e com deslocamentos enormes (±10000): painel sempre inteiro dentro da tela; GUI scale 1, 2, 3, 4 e Auto; redimensionar a janela pequena/grande.
+- [ ] Oculto com F1, com F3 (tela de debug), com qualquer tela aberta (inventário, chat, pausa, Quadro) e com `hudEnabled=false`; volta ao fechar.
+- [ ] Com um scoreboard na sidebar (`/scoreboard objectives setdisplay sidebar …`) e uma bossbar (`/bossbar add …`): o scoreboard é desenhado por cima do painel quando se sobrepõem (camada logo abaixo do scoreboard); a bossbar fica por baixo.
+- [ ] Controles → categoria "Vanilla Plus Missions": "Mission Journal" = J, "Toggle Mission HUD" sem atalho; atribuir uma tecla ao toggle → alterna o HUD e o valor persiste em `vpmissions-client.toml` após reiniciar. J ainda não abre nada (Diário na Tarefa 16).
+- [ ] Toasts no visual do toast de advancement (ícone do alvo à esquerda): aceitar oferta no Quadro → "Mission Accepted!" com a descrição; ficar pronta → "Mission Ready!"; entregar → "Mission Complete!"; expirar → "Mission Expired" (título vermelho); subir de rank na entrega → "Rank Up!" (título roxo, frasco de XP, "You are now Apprentice"). Só o som de entrada/saída do toast toca no cliente; o som de level-up / desafio vem do servidor (uma vez só).
+- [ ] Login, morte/respawn e voltar do End com missões ativas **não** mostram "Mission Accepted!"; `/vpmissions give` mostra (esperado).
+- [ ] Repetir os textos em pt_br (nenhuma chave crua visível).

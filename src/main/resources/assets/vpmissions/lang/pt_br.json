@@ -49,5 +49,15 @@
   "vpmissions.rank.adventurer": "Aventureiro",
   "vpmissions.rank.veteran": "Veterano",
   "vpmissions.rank.hero": "Herói",
-  "vpmissions.rank.legend": "Lenda"
+  "vpmissions.rank.legend": "Lenda",
+  "vpmissions.hud.title": "Missões",
+  "vpmissions.toast.accepted": "Missão aceita!",
+  "vpmissions.toast.ready": "Missão pronta!",
+  "vpmissions.toast.turned_in": "Missão concluída!",
+  "vpmissions.toast.expired": "Missão expirada",
+  "vpmissions.toast.rank_up": "Subiu de rank!",
+  "vpmissions.toast.rank_up.body": "Agora você é %s",
+  "key.category.vpmissions.missions": "Vanilla Plus Missions",
+  "vpmissions.key.journal": "Diário de Missões",
+  "vpmissions.key.toggle_hud": "Mostrar/ocultar HUD de missões"
 }
