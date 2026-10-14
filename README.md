@@ -7,7 +7,7 @@ A Minecraft Forge mod (Forge 66 / Minecraft 26.3, mod id `vpmissions`) that adds
 ## Features
 
 - **Mission Board** block (`vpmissions:mission_board`), also generated in vanilla villages (plains, desert, savanna, taiga, snowy). Recipe: `P P P / W B W / W W W` (P = paper, B = book, W = any planks).
-- **Villager missions**: villagers with a profession offer 1 mission at Novice level and 2 from Apprentice on, themed by profession.
+- **Villager missions**: villagers with a profession offer 1 mission at Novice level and 2 from Apprentice on, themed by profession. **Shift + right-click** a villager to see its missions (a normal right-click still opens trading); villager missions are handed in to the same villager (or at any Mission Board if that villager is gone).
 - **Offers are shared** between players for a refresh cycle (default 2 game days); an accepted offer leaves the list.
 - **8 objective types**: collect, mine, kill, boss, visit, craft, fish and breed.
 - **74 bundled missions** across five tiers (common, uncommon, rare, epic, legendary), including the Ender Dragon, Wither, Warden and Elder Guardian.
@@ -163,6 +163,7 @@ All commands require permission level 2.
 **Vanilla Plus Missions** adiciona um sistema de missões no estilo vanilla para Minecraft 26.3 com Forge 66. Pegue missões no **Quadro de Missões** (também gerado nas vilas) ou com villagers, acompanhe o progresso no HUD, entregue para ganhar XP e itens e suba de rank (Novato, Aprendiz, Aventureiro, Veterano, Herói, Lendário).
 
 - **Instalação:** coloque `vpmissions-1.0.0.jar` na pasta `mods` (cliente e servidor).
+- **Missões de aldeões:** aldeões com profissão oferecem missões do seu ofício. **Shift + clique direito** no aldeão abre as missões dele (o clique direito normal continua abrindo as trocas); a entrega é feita no mesmo aldeão (ou em qualquer Quadro de Missões se ele não existir mais).
 - **Diário de Missões:** tecla `J`. O HUD pode ser editado no jogo.
 - **Criar missões:** arquivos JSON em `data/<namespace>/vpmissions/missions/<id>.json` (formato descrito acima); recarregue com `/reload`. Alvos usam `namespace:id`, e tags começam com `#`.
 - **Recompensas:** sobrescreva `data/vpmissions/loot_table/rewards/<tier>.json` ou use `rewards.loot_table` no modelo.

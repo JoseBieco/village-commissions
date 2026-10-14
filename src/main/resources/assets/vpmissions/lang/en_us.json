@@ -75,6 +75,7 @@
   "vpmissions.journal.page": "%s / %s",
   "vpmissions.journal.loading": "Loading...",
   "vpmissions.journal.empty_active": "No active missions. Visit a Mission Board or a villager to accept one.",
+  "vpmissions.hint.villager_missions": "Shift + right-click a villager with a profession to see their missions.",
   "vpmissions.journal.empty_history": "Nothing here yet.",
   "vpmissions.journal.no_results": "No missions match your search.",
   "vpmissions.journal.cancel": "Cancel",

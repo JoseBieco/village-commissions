@@ -59,6 +59,11 @@ public final class ActiveTab extends JournalTab {
                 g.text(font(), l, x, y + h, SECONDARY_COLOR, true);
                 h += LINE;
             }
+            h += LINE / 2;
+            for (FormattedCharSequence l : font().split(Component.translatable("vpmissions.hint.villager_missions"), width)) {
+                g.text(font(), l, x, y + h, SECONDARY_COLOR, true);
+                h += LINE;
+            }
             return h;
         }
         long now = mc.level == null ? 0L : mc.level.getGameTime();

@@ -59,6 +59,7 @@ public final class MissionBoardScreen extends Screen {
     private static final int TEXTURE_HEIGHT = 256;
     private static final int LABEL_COLOR = 0xFF404040;
     private static final int PANEL_COLOR = 0xFFC6C6C6;
+    private static final int HINT_COLOR = 0xFFA0A0A0;
     private static final int VISIBLE_ROWS = 7;
     private static final int ROW_X = 5;
     private static final int ROW_Y = 18;
@@ -292,6 +293,7 @@ public final class MissionBoardScreen extends Screen {
         g.text(font, offersLabel, left + ROW_X + 44 - font.width(offersLabel) / 2, top + 6, LABEL_COLOR, false);
         g.text(font, title, left + 49 + IMAGE_WIDTH / 2 - font.width(title) / 2, top + 6, LABEL_COLOR, false);
         extractScroller(g);
+        if (issuer.type() == IssuerType.BOARD) extractVillagerHint(g);
         Row row = selectedRow();
         switch (row) {
             case OfferRow o -> extractOffer(g, o, mouseX, mouseY);
@@ -305,6 +307,15 @@ public final class MissionBoardScreen extends Screen {
                     }
                 }
             }
+        }
+    }
+
+    /** Below the panel on a board: how to open a villager's missions (Shift + right-click, otherwise undiscoverable). */
+    private void extractVillagerHint(GuiGraphicsExtractor g) {
+        int y = top + IMAGE_HEIGHT + 4;
+        for (FormattedCharSequence line : font.split(Component.translatable("vpmissions.hint.villager_missions"), IMAGE_WIDTH)) {
+            g.text(font, line, left + (IMAGE_WIDTH - font.width(line)) / 2, y, HINT_COLOR, true);
+            y += 10;
         }
     }
 

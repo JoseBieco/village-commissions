@@ -75,6 +75,7 @@
   "vpmissions.journal.page": "%s / %s",
   "vpmissions.journal.loading": "Carregando...",
   "vpmissions.journal.empty_active": "Nenhuma missão ativa. Visite um Quadro de Missões ou um aldeão para aceitar uma.",
+  "vpmissions.hint.villager_missions": "Shift + clique direito em um aldeão com profissão para ver as missões dele.",
   "vpmissions.journal.empty_history": "Nada aqui ainda.",
   "vpmissions.journal.no_results": "Nenhuma missão corresponde à busca.",
   "vpmissions.journal.cancel": "Cancelar",
