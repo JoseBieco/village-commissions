@@ -2,6 +2,7 @@ package com.josebieco.vpmissions.mc.service;
 
 import com.josebieco.vpmissions.core.model.MissionInstance;
 import com.josebieco.vpmissions.core.model.ObjectiveSpec;
+import com.josebieco.vpmissions.core.model.TargetKeys;
 import com.josebieco.vpmissions.mc.net.payloads.HistoryFilter;
 import com.josebieco.vpmissions.mc.net.payloads.HistoryPage;
 import java.util.ArrayList;
@@ -47,7 +48,10 @@ public final class HistoryQuery {
         return false;
     }
 
-    /** The target as written ("ns:path" or "#ns:tag") plus every name (current Language) it has as an item, block, entity or biome. */
+    /**
+     * The target as written ("ns:path" or "#ns:tag") plus every name (current Language) it has as an item, block,
+     * entity, biome or structure; tags and structures use the same {@link TargetKeys} translations as the client.
+     */
     private static List<String> searchableNames(String target) {
         List<String> names = new ArrayList<>();
         names.add(target);
@@ -56,8 +60,9 @@ public final class HistoryQuery {
         if (id == null) return names;
         Language lang = Language.getInstance();
         if (tag) {
-            for (String registry : new String[] {"item", "block", "entity_type", "worldgen.biome"}) {
-                addTranslation(lang, "tag." + registry + "." + id.getNamespace() + "." + id.getPath().replace('/', '.'), names);
+            for (String registry : new String[] {TargetKeys.ITEM, TargetKeys.BLOCK, TargetKeys.ENTITY_TYPE, TargetKeys.BIOME,
+                    TargetKeys.STRUCTURE}) {
+                addTranslation(lang, TargetKeys.tag(registry, id.toString()), names);
             }
             return names;
         }
@@ -69,6 +74,7 @@ public final class HistoryQuery {
             names.add(BuiltInRegistries.ENTITY_TYPE.getValue(id).getDescription().getString());
         }
         addTranslation(lang, id.toLanguageKey("biome"), names);
+        addTranslation(lang, TargetKeys.structure(id.toString()), names);
         return names;
     }
 

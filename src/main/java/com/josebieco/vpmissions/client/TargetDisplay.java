@@ -2,8 +2,10 @@ package com.josebieco.vpmissions.client;
 
 import com.josebieco.vpmissions.core.model.Issuer;
 import com.josebieco.vpmissions.core.model.IssuerType;
+import com.josebieco.vpmissions.core.model.ObjectiveKind;
 import com.josebieco.vpmissions.core.model.ObjectiveSpec;
 import com.josebieco.vpmissions.core.model.Rank;
+import com.josebieco.vpmissions.core.model.TargetKeys;
 import com.josebieco.vpmissions.core.model.Tier;
 import java.util.Locale;
 import java.util.Optional;
@@ -27,8 +29,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Client-side display of objectives (board screen, HUD and journal): the target icon, its translated name and the
- * objective description; also issuer, dimension and biome names. Targets are {@code "ns:id"} or tags {@code "#ns:tag"}; unknown ids fall back to a
- * readable form of the id.
+ * objective description; also issuer, dimension and biome names. Targets are {@code "ns:id"} or tags {@code "#ns:tag"}.
+ * Tags and structures are named by the mod's {@link TargetKeys} translations (Minecraft has none); unknown ids and
+ * untranslated tags/structures fall back to a readable form of the id.
  *
  * <p>Icons (Task 13): item/block → itself; entity → its spawn egg (none → skeleton skull); biome → compass;
  * structure → filled map; tag → its first element. The client has no structure registry, so a VISIT target is a
@@ -57,13 +60,8 @@ public final class TargetDisplay {
         Identifier id = id(target);
         if (id == null) return Component.literal(target);
         if (isTag(target)) {
-            String registry = switch (o.kind()) {
-                case COLLECT_ITEM, CRAFT_ITEM, FISH_ITEM -> "item";
-                case MINE_BLOCK -> "block";
-                case KILL_ENTITY, KILL_BOSS, BREED_ANIMAL -> "entity_type";
-                case VISIT -> isBiome(target) ? "worldgen.biome" : "worldgen.structure";
-            };
-            return Component.translatableWithFallback(Util.makeDescriptionId("tag." + registry, id), readable(id));
+            String registry = TargetKeys.tagRegistry(o.kind(), o.kind() == ObjectiveKind.VISIT && isBiome(target));
+            return Component.translatableWithFallback(TargetKeys.tag(registry, id.toString()), readable(id));
         }
         return switch (o.kind()) {
             case COLLECT_ITEM, CRAFT_ITEM, FISH_ITEM -> BuiltInRegistries.ITEM.getOptional(id)
@@ -74,7 +72,7 @@ public final class TargetDisplay {
                     .map(EntityType::getDescription).orElseGet(() -> Component.literal(readable(id)));
             case VISIT -> isBiome(target)
                     ? Component.translatableWithFallback(Util.makeDescriptionId("biome", id), readable(id))
-                    : Component.literal(readable(id));
+                    : Component.translatableWithFallback(TargetKeys.structure(id.toString()), readable(id));
         };
     }
 

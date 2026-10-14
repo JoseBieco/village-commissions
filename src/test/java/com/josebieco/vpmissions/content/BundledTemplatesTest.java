@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.josebieco.vpmissions.core.model.ObjectiveKind;
 import com.josebieco.vpmissions.core.model.OfferSource;
+import com.josebieco.vpmissions.core.model.TargetKeys;
 import com.josebieco.vpmissions.core.model.Tier;
 import com.josebieco.vpmissions.core.template.MissionTemplate;
 import com.josebieco.vpmissions.core.template.ParseResult;
@@ -133,6 +134,57 @@ class BundledTemplatesTest {
         onlyPt.removeAll(en);
         assertEquals(Set.of(), onlyEn, "keys missing from pt_br");
         assertEquals(Set.of(), onlyPt, "keys missing from en_us");
+    }
+
+    /**
+     * Minecraft has no names for tags or structures, so every tag or structure target of a bundled template needs
+     * its {@link TargetKeys} key in both language files. A VISIT target is a biome when vanilla has that biome
+     * (biomes already have vanilla names); otherwise it must be a vanilla structure (or structure tag).
+     */
+    @Test
+    void tagAndStructureTargetsAreTranslated() throws IOException {
+        Set<String> en = keys("en_us.json");
+        Set<String> pt = keys("pt_br.json");
+        List<String> missing = new ArrayList<>();
+        int checked = 0;
+        for (MissionTemplate t : TEMPLATES) {
+            boolean tag = t.target().startsWith("#");
+            String id = tag ? t.target().substring(1) : t.target();
+            String key;
+            if (t.kind() == ObjectiveKind.VISIT) {
+                boolean biome = vanillaData((tag ? "tags/worldgen/biome/" : "worldgen/biome/") + path(id));
+                if (biome && !tag) continue; // vanilla biome.<ns>.<path>
+                assertTrue(biome || vanillaData((tag ? "tags/worldgen/structure/" : "worldgen/structure/") + path(id)),
+                        t.id() + ": VISIT target " + t.target() + " is neither a vanilla biome nor a vanilla structure");
+                key = tag ? TargetKeys.tag(TargetKeys.tagRegistry(t.kind(), biome), id) : TargetKeys.structure(id);
+            } else if (tag) {
+                key = TargetKeys.tag(TargetKeys.tagRegistry(t.kind(), false), id);
+            } else {
+                continue; // items, blocks and entities have vanilla names
+            }
+            checked++;
+            if (!en.contains(key)) missing.add("en_us " + key + " (" + t.id() + ")");
+            if (!pt.contains(key)) missing.add("pt_br " + key + " (" + t.id() + ")");
+        }
+        assertEquals(List.of(), missing);
+        assertTrue(checked >= 20, "only " + checked + " tag/structure targets checked");
+    }
+
+    @Test
+    void targetKeysFormat() {
+        assertEquals("vpmissions.tag.block.minecraft.iron_ores", TargetKeys.tag(TargetKeys.BLOCK, "minecraft:iron_ores"));
+        assertEquals("vpmissions.tag.structure.minecraft.village", TargetKeys.tag(TargetKeys.STRUCTURE, "minecraft:village"));
+        assertEquals("vpmissions.structure.minecraft.ancient_city", TargetKeys.structure("minecraft:ancient_city"));
+        assertEquals("vpmissions.structure.mymod.ruins.big", TargetKeys.structure("mymod:ruins/big"));
+    }
+
+    private static String path(String id) {
+        return id.substring(id.indexOf(':') + 1);
+    }
+
+    /** True when the Minecraft jar on the test classpath has {@code data/minecraft/<rel>.json}. */
+    private static boolean vanillaData(String rel) {
+        return BundledTemplatesTest.class.getClassLoader().getResource("data/minecraft/" + rel + ".json") != null;
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.josebieco.vpmissions.mc.gametest;
 
+import com.josebieco.vpmissions.VpMissions;
 import com.josebieco.vpmissions.client.ClientMissionCache;
 import com.josebieco.vpmissions.core.model.Issuer;
 import com.josebieco.vpmissions.core.model.IssuerType;
@@ -35,17 +36,26 @@ import com.josebieco.vpmissions.mc.service.IssuerResolver;
 import com.josebieco.vpmissions.mc.service.LootPreview;
 import com.josebieco.vpmissions.mc.service.ServerMissions;
 import io.netty.buffer.Unpooled;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -222,6 +232,8 @@ final class NetGameTests {
         for (int i = 0; i < 2; i++) history.add(closed(ObjectiveKind.FISH_ITEM, "minecraft:cod", MissionStatus.CANCELLED));
         for (int i = 0; i < 22; i++) history.add(closed(ObjectiveKind.MINE_BLOCK, "minecraft:iron_ore", MissionStatus.COMPLETED));
         history.add(closed(ObjectiveKind.FISH_ITEM, "minecraft:cod", MissionStatus.EXPIRED));
+        history.add(closed(ObjectiveKind.VISIT, "minecraft:ancient_city", MissionStatus.CANCELLED));
+        history.add(closed(ObjectiveKind.MINE_BLOCK, "#minecraft:diamond_ores", MissionStatus.CANCELLED));
 
         HistoryQuery.Page p0 = HistoryQuery.page(history, HistoryFilter.COMPLETED, "", 0);
         h.assertValueEqual(p0.totalCount(), 25, "completed total");
@@ -231,7 +243,7 @@ final class NetGameTests {
         h.assertValueEqual(p1.entries().size(), 5, "second page size");
         h.assertValueEqual(HistoryQuery.page(history, HistoryFilter.COMPLETED, "", 9).page(), 1, "page clamped to last");
         h.assertValueEqual(HistoryQuery.page(history, HistoryFilter.COMPLETED, "", -3).page(), 0, "negative page");
-        h.assertValueEqual(HistoryQuery.page(history, HistoryFilter.CANCELLED_OR_EXPIRED, "", 0).totalCount(), 3,
+        h.assertValueEqual(HistoryQuery.page(history, HistoryFilter.CANCELLED_OR_EXPIRED, "", 0).totalCount(), 5,
                 "cancelled + expired");
 
         h.assertValueEqual(HistoryQuery.page(history, HistoryFilter.COMPLETED, "ZOMBIE", 0).totalCount(), 3, "id search");
@@ -241,10 +253,56 @@ final class NetGameTests {
                 "en_us item name search");
         h.assertValueEqual(HistoryQuery.page(history, HistoryFilter.COMPLETED, "raw cod", 0).totalCount(), 0,
                 "search respects the status filter");
+        withModLanguage(() -> {
+            h.assertValueEqual(HistoryQuery.page(history, HistoryFilter.CANCELLED_OR_EXPIRED, "ancient city", 0).totalCount(),
+                    1, "en_us structure name search (vpmissions.structure.*)");
+            h.assertValueEqual(HistoryQuery.page(history, HistoryFilter.CANCELLED_OR_EXPIRED, "diamond ore", 0).totalCount(),
+                    1, "en_us tag name search (vpmissions.tag.*)");
+        });
         HistoryQuery.Page empty = HistoryQuery.page(history, HistoryFilter.COMPLETED, "nothing like this", 3);
         h.assertValueEqual(empty.totalCount(), 0, "no match");
         h.assertValueEqual(empty.page(), 0, "no match page");
         h.succeed();
+    }
+
+    /**
+     * Runs {@code body} with the mod's en_us strings in {@link Language}, as on a dedicated server (Forge loads mod
+     * language files in {@code handleServerStarting}, which the GameTest server never calls; api-notes §14).
+     */
+    private static void withModLanguage(Runnable body) {
+        Language previous = Language.getInstance();
+        Map<String, String> mod = new HashMap<>();
+        try (InputStream in = VpMissions.class.getResourceAsStream("/assets/vpmissions/lang/en_us.json")) {
+            Language.loadFromJson(Objects.requireNonNull(in, "en_us.json"), mod::put);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        Language.inject(new Language() {
+            @Override
+            public String getOrDefault(String key, String fallback) {
+                return mod.containsKey(key) ? mod.get(key) : previous.getOrDefault(key, fallback);
+            }
+
+            @Override
+            public boolean has(String key) {
+                return mod.containsKey(key) || previous.has(key);
+            }
+
+            @Override
+            public boolean isDefaultRightToLeft() {
+                return previous.isDefaultRightToLeft();
+            }
+
+            @Override
+            public FormattedCharSequence getVisualOrder(FormattedText text) {
+                return previous.getVisualOrder(text);
+            }
+        });
+        try {
+            body.run();
+        } finally {
+            Language.inject(previous);
+        }
     }
 
     /** Deltas are merged per mission and sent at most once per tick (flushed at the end of the server tick). */
