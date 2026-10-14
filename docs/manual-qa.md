@@ -129,3 +129,28 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] O quadro gerado funciona: clique direito abre a tela com ofertas; aceitar uma oferta funciona. Dois quadros gerados (na mesma vila ou em vilas diferentes) mostram ofertas diferentes (sal próprio, R14).
 - [ ] Nenhum bloco jigsaw visível perto do quadro; nada flutuando; a tora e o quadro não ficam enterrados em terreno inclinado.
 - [ ] Log do servidor ao criar o mundo: sem `WARN` "Vanilla Plus Missions: ..." nem "Empty or non-existent pool".
+
+## Tarefa 19 — Release QA (spec §12)
+
+Ambiente: servidor dedicado (`./gradlew runServer`, EULA aceito só em `run/`) + 2 clientes (`runClient`, o segundo com `--username` diferente). Nada abaixo foi executado por agente (R1).
+
+- [ ] Aceitar: em um Quadro de Missões, os 2 clientes veem as mesmas ofertas; aceitar a mesma oferta quase ao mesmo tempo: só um recebe, o outro vê a mensagem `offer_taken`. Aceitar também em um villager com profissão.
+- [ ] Entregar: cumprir um objetivo (ex.: `collect_item`), a missão vira "Pronta para entregar" com toast + som; entregar no Quadro (e no villager emissor); XP + itens no inventário; inventário cheio dropa o excedente aos pés.
+- [ ] Cancelar: pelo Diário, com ConfirmScreen; a missão vai para Canceladas/Expiradas.
+- [ ] Expirar: missão com prazo curto (`/vpmissions give` de um modelo com `time_limit_days`) expira após avançar `gameTime`; `/time set` e dormir NÃO alteram o prazo; expira também no próximo login se o jogador estava offline.
+- [ ] Dragão em grupo: os 2 clientes com a missão `boss_ender_dragon`, ambos causam dano; ao matar o Dragão, ambos recebem crédito (dentro de 128 blocos); um terceiro jogador longe/sem dano não recebe.
+- [ ] Morte e volta do End: morrer e respawnar; voltar do End pelo portal de saída; missões ativas, histórico, rank e HUD continuam e são ressincronizados.
+- [ ] `/reload` removendo um modelo com missão ativa: remover o JSON do datapack, `/reload`; a missão continua rastreando, aparece no HUD/Diário com o texto de fallback e pode ser entregue.
+- [ ] HUD nas 9 âncoras (TOP_LEFT, TOP_CENTER, TOP_RIGHT, MIDDLE_LEFT, CENTER, MIDDLE_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT): sem sobreposição problemática com chat/hotbar/efeitos; F1 oculta; F3 não quebra o layout; tecla de alternar o HUD.
+- [ ] pt_br / en_us: trocar o idioma e conferir HUD, toasts, Quadro, Diário, comandos e tooltips (nenhuma chave crua `vpmissions.*`).
+- [ ] GUI scale 1, 2, 3 e 4 (e redimensionar a janela): HUD sempre dentro da tela, Quadro e Diário sem textos cortados/sobrepostos.
+- [ ] Mundo vanilla existente (brief, passo 3): copiar um mundo single player vanilla existente para `saves`, abrir com o mod, jogar alguns minutos, sair e reabrir: sem crash, sem erro do mod no log; o Quadro de Missões funciona; fechar e reabrir mantém as missões.
+- [ ] Servidor dedicado com mundo existente: iniciar `runServer` sobre um mundo vanilla antigo, 2 clientes entram e saem; o log sem `ERROR`/exceções de `vpmissions`.
+- [ ] Config: editar `serverconfig/vpmissions-server.toml` e `config/vpmissions-client.toml`, reiniciar, e conferir os efeitos (`boardOfferCount`, `xpMultiplier`, `enableBossMissions=false` sem ofertas de chefe, `hudAnchor` etc.).
+- [ ] Comandos (permissão 2): `/vpmissions give|complete|reset|rank set|refresh` funcionam para OP e são negados a jogador comum.
+- [ ] Receita do Quadro e drop do bloco; Quadro gerado em vilas (ver Tarefa 18).
+- [ ] README: seguir os passos (criar um modelo por datapack, `/reload`, `/vpmissions give`) em um mundo novo e confirmar que o exemplo funciona.
+
+### Proxy automatizado da Tarefa 19 (executado por agente, não substitui os itens acima)
+
+- `runServer --nogui` inicia ("Loaded 74 mission templates", "Done (3.301s)") e para limpo via `stop` no stdin. Sem ERROR/exceção do mod no log.
