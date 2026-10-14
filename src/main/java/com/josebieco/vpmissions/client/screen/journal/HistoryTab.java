@@ -43,10 +43,15 @@ public abstract class HistoryTab extends JournalTab {
         request(query, sameQuery ? page.page() : 0);
     }
 
-    /** Asks the server for a page; the current one stays visible until the answer arrives. */
+    /**
+     * Asks the server for a page; the current one stays visible until the answer arrives. The cache's history slot is
+     * cleared first so only an answer that arrives after this request can be adopted (not a page left from an
+     * earlier request or journal session).
+     */
     public void request(String query, int pageIndex) {
         this.query = query;
         loading = true;
+        cache.clearHistory();
         VpmNetwork.sendToServer(new RequestHistory(filter, query, Math.max(0, pageIndex)));
     }
 

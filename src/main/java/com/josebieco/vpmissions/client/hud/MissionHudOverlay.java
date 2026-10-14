@@ -2,6 +2,7 @@ package com.josebieco.vpmissions.client.hud;
 
 import com.josebieco.vpmissions.VpMissions;
 import com.josebieco.vpmissions.client.ClientMissionCache;
+import com.josebieco.vpmissions.client.ClientText;
 import com.josebieco.vpmissions.client.TargetDisplay;
 import com.josebieco.vpmissions.core.model.MissionInstance;
 import com.josebieco.vpmissions.core.model.MissionStatus;
@@ -13,10 +14,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -75,7 +73,7 @@ public final class MissionHudOverlay {
             ChatFormatting color = color(m, now);
             Component counter = Component.literal(m.getProgress() + "/" + m.getObjective().count()).withStyle(color);
             FormattedCharSequence text = compact ? null
-                    : cut(font, TargetDisplay.description(m.getObjective()).copy().withStyle(color));
+                    : ClientText.fit(font, TargetDisplay.description(m.getObjective()).copy().withStyle(color), MAX_TEXT_WIDTH);
             int w = iconSize + GAP + (text == null ? 0 : font.width(text) + GAP * 2) + font.width(counter);
             contentW = Math.max(contentW, w);
             rows.add(new Row(TargetDisplay.icon(m.getObjective()), text, counter));
@@ -136,13 +134,5 @@ public final class MissionHudOverlay {
         Long deadline = m.getDeadlineGameTime();
         if (deadline != null && deadline - now < ONE_DAY_TICKS) return ChatFormatting.YELLOW;
         return ChatFormatting.WHITE;
-    }
-
-    /** The text in one line of at most MAX_TEXT_WIDTH pixels, ending with "..." when cut. */
-    private static FormattedCharSequence cut(Font font, Component text) {
-        if (font.width(text) <= MAX_TEXT_WIDTH) return text.getVisualOrderText();
-        FormattedText ellipsis = CommonComponents.ELLIPSIS;
-        FormattedText head = font.substrByWidth(text, MAX_TEXT_WIDTH - font.width(ellipsis));
-        return Language.getInstance().getVisualOrder(FormattedText.composite(head, ellipsis));
     }
 }

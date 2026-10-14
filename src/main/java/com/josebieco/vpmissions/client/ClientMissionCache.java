@@ -63,6 +63,11 @@ public final class ClientMissionCache {
         return Optional.ofNullable(history);
     }
 
+    /** Forgets the last history page without notifying listeners (the journal sends a new request). */
+    public void clearHistory() {
+        history = null;
+    }
+
     public void apply(SyncActiveMissions msg) {
         active.clear();
         active.addAll(msg.missions());

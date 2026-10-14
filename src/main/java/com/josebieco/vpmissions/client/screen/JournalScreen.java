@@ -1,6 +1,7 @@
 package com.josebieco.vpmissions.client.screen;
 
 import com.josebieco.vpmissions.client.ClientMissionCache;
+import com.josebieco.vpmissions.client.ClientText;
 import com.josebieco.vpmissions.client.VpmKeybinds;
 import com.josebieco.vpmissions.client.hud.HudEditScreen;
 import com.josebieco.vpmissions.client.screen.journal.ActiveTab;
@@ -21,13 +22,9 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -267,7 +264,7 @@ public final class JournalScreen extends Screen {
         super.extractRenderState(g, mouseX, mouseY, a);
         JournalTab tab = tab();
         int titleWidth = (tab instanceof HistoryTab ? SEARCH_X - 4 : WINDOW_WIDTH - 8) - 8;
-        g.text(font, fitTitle(tab.title(), titleWidth), left + 8, top + 6, TITLE_COLOR, false);
+        g.text(font, ClientText.fit(font, tab.title(), titleWidth), left + 8, top + 6, TITLE_COLOR, false);
 
         int ix = left + INSIDE_X, iy = top + INSIDE_Y;
         boolean hover = inContent(mouseX, mouseY);
@@ -292,9 +289,4 @@ public final class JournalScreen extends Screen {
         }
     }
 
-    private FormattedCharSequence fitTitle(Component text, int width) {
-        if (font.width(text) <= width) return text.getVisualOrderText();
-        FormattedText head = font.substrByWidth(text, width - font.width(CommonComponents.ELLIPSIS));
-        return Language.getInstance().getVisualOrder(FormattedText.composite(head, CommonComponents.ELLIPSIS));
-    }
 }

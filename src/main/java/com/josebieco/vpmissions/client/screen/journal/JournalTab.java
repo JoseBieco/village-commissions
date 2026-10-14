@@ -1,6 +1,7 @@
 package com.josebieco.vpmissions.client.screen.journal;
 
 import com.josebieco.vpmissions.client.ClientMissionCache;
+import com.josebieco.vpmissions.client.ClientText;
 import com.josebieco.vpmissions.client.TargetDisplay;
 import com.josebieco.vpmissions.core.model.Issuer;
 import com.josebieco.vpmissions.core.model.Location;
@@ -12,13 +13,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -69,14 +66,7 @@ public abstract class JournalTab {
 
     /** One line cut to {@code width} with an ellipsis, with shadow. */
     protected void line(GuiGraphicsExtractor g, Component text, int x, int y, int width, int color) {
-        g.text(font(), fit(text, width), x, y, color, true);
-    }
-
-    protected FormattedCharSequence fit(Component text, int width) {
-        Font font = font();
-        if (font.width(text) <= width) return text.getVisualOrderText();
-        FormattedText head = font.substrByWidth(text, Math.max(0, width - font.width(CommonComponents.ELLIPSIS)));
-        return Language.getInstance().getVisualOrder(FormattedText.composite(head, CommonComponents.ELLIPSIS));
+        g.text(font(), ClientText.fit(font(), text, width), x, y, color, true);
     }
 
     protected void separator(GuiGraphicsExtractor g, int x, int y, int width) {
