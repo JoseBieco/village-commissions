@@ -337,6 +337,16 @@ Cores em `text(...)` são ARGB: use alfa `0xFF` (ex.: `0xFFFFFFFF`), ou `-1` par
 
 **[compilado ✔ Tarefa 15]** Tela de config na lista de mods (fontes `net/minecraftforge/client/ConfigScreenHandler.java`, `ModListScreen`; `javap` de `ModContainer`): `context.getContainer().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory(parent -> new MyScreen(parent)))` (também existe o record com `BiFunction<Minecraft, Screen, Screen>`). Só cliente; o botão Config da lista de mods fica ativo se a extensão existe. `Screen.onClose()` padrão = `minecraft.gui.popLayer()`; para voltar à tela anterior use `minecraft.gui.setScreen(parent)`. `GuiGraphicsExtractor.outline(x, y, w, h, argb)`; `CommonComponents.GUI_DONE`, `CommonComponents.optionStatus(Component name, boolean)` ("Nome: On/Off"). `mouseDragged(MouseButtonEvent, dx, dy)` e `mouseReleased(MouseButtonEvent)` são sobrescrevíveis em `Screen`.
 
+**[compilado ✔ Tarefa 16]** Diário (fontes `screens/advancements/{AdvancementsScreen,AdvancementTab,AdvancementTabType}.java`, `components/EditBox.java`, `screens/ConfirmScreen.java`, `screens/inventory/CreativeModeInventoryScreen.java`, `contextualbar/ExperienceBar.java`, `resources/language/LanguageManager.java`, `gui/Gui.java`, `KeyMapping.java`):
+- Janela de advancements: `window.png` 252×140 (textura 256×256), interior 234×113 em (9, 18) é transparente na textura — desenhe o conteúdo e depois a janela, ou a janela no `extractBackground` e o conteúdo com `enableScissor` no interior. Fundo de aba vanilla: `minecraft:textures/gui/advancements/backgrounds/stone.png` (16×16, ladrilhado). Título em (8, 6) cor `0xFF404040`.
+- Abas laterais: o enum público `AdvancementTabType.LEFT` (32×28) serve direto: `extractRenderState(g, left + getX(i), top + getY(i), selected, i)`, `extractIcon(g, left, top, i, stack)`, `isMouseOver(left, top, i, mx, my)` (x = −28, y = 28·i).
+- Busca estilo criativo: `new EditBox(font, x, y, w, 9, narration)` + `setBordered(false)`, `setTextColor(-1)`, `setMaxLength(50)`; caixa desenhada com o sprite `widget/text_field` (nine-slice). `setHint(c.withStyle(EditBox.SEARCH_HINT_STYLE))`, `setResponder(Consumer<String>)` (chamado também por `setValue` — registre depois), `capturesInput()` = ativo + focado + editável; o criativo consome todas as teclas (exceto Esc) com a caixa focada.
+- `new ConfirmScreen(BooleanConsumer callback, Component title, Component message)` (botões Sim/Não); o callback deve reabrir a tela anterior com `gui.setScreen(parent)`.
+- Barra de XP: sprites `hud/experience_bar_background` e `hud/experience_bar_progress` (182×5); parcial: `blitSprite(GUI_TEXTURED, sprite, 182, 5, 0, 0, x, y, filled, 5)`.
+- Ícone com contagem: `g.itemDecorations(font, stack, x, y, countText)`.
+- Locale do cliente: `mc.getLanguageManager().getJavaLocale()` (Forge; `pt_br` → `Locale.of("pt", "BR")`).
+- `Gui.setScreen(s)`: `old.removed()` → `s.added()` → `s.init(w, h)` (added antes de init). `KeyMapping.matches(KeyEvent)` para fechar a tela com a própria tecla (como `keyAdvancements`).
+
 ## 8. Config
 
 Fontes: `net/minecraftforge/common/ForgeConfigSpec.java`, `fml/event/config/ModConfigEvent.java`; `javap` de `ModLoadingContext`, `ModConfig$Type`.

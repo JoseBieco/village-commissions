@@ -359,9 +359,16 @@ final class NetGameTests {
         h.assertValueEqual(cache.active().get(0).getId(), m.getId(), "cached mission id");
         h.assertValueEqual(cache.active().get(0).getIssuer(), boardIssuer(), "cached mission issuer");
 
-        cache.apply(roundTrip(h, SyncRank.STREAM_CODEC, new SyncRank(45)));
+        PlayerMissionState ranked = new PlayerMissionState(List.of(), List.of(), 45);
+        ranked.stats().setByStatus(MissionStatus.COMPLETED, 4);
+        ranked.stats().setCompletedByKind(ObjectiveKind.KILL_BOSS, 1);
+        ranked.stats().bossesKilled().put("minecraft:wither", 1);
+        cache.apply(roundTrip(h, SyncRank.STREAM_CODEC, SyncRank.of(ranked)));
         h.assertValueEqual(cache.rankPoints(), 45, "cached rank points");
         h.assertValueEqual(cache.rank(), Rank.ADVENTURER, "cached rank");
+        h.assertValueEqual(cache.stats().byStatus(MissionStatus.COMPLETED), 4, "cached completed count");
+        h.assertValueEqual(cache.stats().completedByKind(ObjectiveKind.KILL_BOSS), 1, "cached boss missions");
+        h.assertValueEqual(cache.stats().bossesKilled().get("minecraft:wither"), 1, "cached bosses killed");
 
         cache.apply(roundTrip(h, MissionDelta.STREAM_CODEC, new MissionDelta(List.of(
                 new MissionDelta.Change(m.getId(), 16, MissionStatus.READY_TO_TURN_IN, true),

@@ -57,7 +57,7 @@ public final class MissionSync {
             if (!kept.isEmpty()) PENDING.put(p.getUUID(), kept);
         }
         VpmNetwork.sendToPlayer(p, SyncActiveMissions.of(state.active()));
-        VpmNetwork.sendToPlayer(p, new SyncRank(state.rankPoints()));
+        VpmNetwork.sendToPlayer(p, SyncRank.of(state));
     }
 
     /** Queues a progress change; several changes of one mission within a tick are merged. */

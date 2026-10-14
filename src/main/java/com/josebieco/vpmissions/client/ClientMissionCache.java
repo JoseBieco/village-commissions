@@ -2,6 +2,7 @@ package com.josebieco.vpmissions.client;
 
 import com.josebieco.vpmissions.core.model.MissionInstance;
 import com.josebieco.vpmissions.core.model.Rank;
+import com.josebieco.vpmissions.core.state.MissionStats;
 import com.josebieco.vpmissions.mc.net.payloads.HistoryPage;
 import com.josebieco.vpmissions.mc.net.payloads.MissionDelta;
 import com.josebieco.vpmissions.mc.net.payloads.OpenBoardScreen;
@@ -24,6 +25,7 @@ public final class ClientMissionCache {
 
     private final List<MissionInstance> active = new ArrayList<>();
     private int rankPoints;
+    private MissionStats stats = new MissionStats();
     private @Nullable OpenBoardScreen board;
     private @Nullable HistoryPage history;
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
@@ -44,6 +46,11 @@ public final class ClientMissionCache {
 
     public Rank rank() {
         return Rank.forPoints(rankPoints);
+    }
+
+    /** Lifetime statistics as last synced (journal, R18). */
+    public MissionStats stats() {
+        return stats;
     }
 
     /** The last board/villager screen data received. */
@@ -77,6 +84,7 @@ public final class ClientMissionCache {
 
     public void apply(SyncRank msg) {
         rankPoints = msg.rankPoints();
+        stats = msg.stats();
         changed();
     }
 
@@ -100,6 +108,7 @@ public final class ClientMissionCache {
     public void clear() {
         active.clear();
         rankPoints = 0;
+        stats = new MissionStats();
         board = null;
         history = null;
         changed();

@@ -6,6 +6,7 @@ import com.josebieco.vpmissions.VpMissions;
 import com.josebieco.vpmissions.core.json.CoreJson;
 import com.josebieco.vpmissions.core.model.Issuer;
 import com.josebieco.vpmissions.core.model.MissionInstance;
+import com.josebieco.vpmissions.core.state.MissionStats;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -60,6 +61,20 @@ final class WireJson {
         } catch (RuntimeException ex) {
             VpMissions.LOGGER.warn("Unreadable mission in payload: {}", ex.getMessage());
             return Optional.empty();
+        }
+    }
+
+    static String stats(MissionStats stats) {
+        return CoreJson.writeStats(stats).toString();
+    }
+
+    /** Tolerant: an unreadable body gives zero counters (with a warning). */
+    static MissionStats stats(String json) {
+        try {
+            return CoreJson.readStats(StrictJsonParser.parse(json));
+        } catch (RuntimeException ex) {
+            VpMissions.LOGGER.warn("Unreadable stats payload: {}", ex.getMessage());
+            return new MissionStats();
         }
     }
 

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.josebieco.vpmissions.core.model.*;
+import com.josebieco.vpmissions.core.state.MissionStats;
 import com.josebieco.vpmissions.core.state.PlayerMissionState;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,19 +41,52 @@ public final class CoreJson {
         JsonArray history = new JsonArray(); // most recent first
         for (MissionInstance m : s.history()) history.add(write(m));
         o.add("history", history);
+        o.add("stats", writeStats(s.stats()));
+        return o;
+    }
 
+    /** The lifetime counters alone (the {@code stats} object of the state; also sent to the client in SyncRank). */
+    public static JsonObject writeStats(MissionStats st) {
         JsonObject byStatus = new JsonObject();
-        for (MissionStatus st : MissionStatus.values()) byStatus.addProperty(statusId(st), s.stats().byStatus(st));
+        for (MissionStatus s : MissionStatus.values()) byStatus.addProperty(statusId(s), st.byStatus(s));
         JsonObject byKind = new JsonObject();
-        for (ObjectiveKind k : ObjectiveKind.values()) byKind.addProperty(k.id(), s.stats().completedByKind(k));
+        for (ObjectiveKind k : ObjectiveKind.values()) byKind.addProperty(k.id(), st.completedByKind(k));
         JsonObject bosses = new JsonObject();
-        for (Map.Entry<String, Integer> e : s.stats().bossesKilled().entrySet()) bosses.addProperty(e.getKey(), e.getValue());
+        for (Map.Entry<String, Integer> e : st.bossesKilled().entrySet()) bosses.addProperty(e.getKey(), e.getValue());
         JsonObject stats = new JsonObject();
         stats.add("byStatus", byStatus);
         stats.add("completedByKind", byKind);
         stats.add("bossesKilled", bosses);
-        o.add("stats", stats);
-        return o;
+        return stats;
+    }
+
+    /**
+     * Tolerant read of {@link #writeStats}: a missing / non-object root or sub-object gives zeros, invalid numbers
+     * become 0 and unknown keys are skipped, each with a WARNING. Never throws.
+     */
+    public static MissionStats readStats(JsonElement root) {
+        MissionStats st = new MissionStats();
+        if (root == null || !root.isJsonObject()) {
+            LOG.warning("Mission stats are not a JSON object; using zeros");
+            return st;
+        }
+        readStatsInto(root.getAsJsonObject(), st);
+        return st;
+    }
+
+    private static void readStatsInto(JsonObject stats, MissionStats st) {
+        for (Map.Entry<String, JsonElement> e : subObject(stats, "byStatus").entrySet()) {
+            MissionStatus s = statusById(e.getKey());
+            if (s == null) { LOG.warning("Skipping unknown stats.byStatus key: " + e.getKey()); continue; }
+            st.setByStatus(s, lenientInt(e.getValue(), "stats.byStatus." + e.getKey()));
+        }
+        for (Map.Entry<String, JsonElement> e : subObject(stats, "completedByKind").entrySet()) {
+            ObjectiveKind k = ObjectiveKind.byId(e.getKey());
+            if (k == null) { LOG.warning("Skipping unknown stats.completedByKind key: " + e.getKey()); continue; }
+            st.setCompletedByKind(k, lenientInt(e.getValue(), "stats.completedByKind." + e.getKey()));
+        }
+        for (Map.Entry<String, JsonElement> e : subObject(stats, "bossesKilled").entrySet())
+            st.bossesKilled().put(e.getKey(), lenientInt(e.getValue(), "stats.bossesKilled." + e.getKey()));
     }
 
     /** Same as {@link #readState(JsonObject)} but throws {@link CoreJsonException} if the root is not a JSON object. */
@@ -88,19 +122,7 @@ public final class CoreJson {
         int rankPoints = o.has("rankPoints") ? lenientInt(o.get("rankPoints"), "rankPoints") : 0;
         PlayerMissionState s = new PlayerMissionState(active, history, rankPoints);
 
-        JsonObject stats = subObject(o, "stats");
-        for (Map.Entry<String, JsonElement> e : subObject(stats, "byStatus").entrySet()) {
-            MissionStatus st = statusById(e.getKey());
-            if (st == null) { LOG.warning("Skipping unknown stats.byStatus key: " + e.getKey()); continue; }
-            s.stats().setByStatus(st, lenientInt(e.getValue(), "stats.byStatus." + e.getKey()));
-        }
-        for (Map.Entry<String, JsonElement> e : subObject(stats, "completedByKind").entrySet()) {
-            ObjectiveKind k = ObjectiveKind.byId(e.getKey());
-            if (k == null) { LOG.warning("Skipping unknown stats.completedByKind key: " + e.getKey()); continue; }
-            s.stats().setCompletedByKind(k, lenientInt(e.getValue(), "stats.completedByKind." + e.getKey()));
-        }
-        for (Map.Entry<String, JsonElement> e : subObject(stats, "bossesKilled").entrySet())
-            s.stats().bossesKilled().put(e.getKey(), lenientInt(e.getValue(), "stats.bossesKilled." + e.getKey()));
+        readStatsInto(subObject(o, "stats"), s.stats());
         return s;
     }
 

@@ -1,5 +1,7 @@
 package com.josebieco.vpmissions.client;
 
+import com.josebieco.vpmissions.core.model.Issuer;
+import com.josebieco.vpmissions.core.model.IssuerType;
 import com.josebieco.vpmissions.core.model.ObjectiveSpec;
 import com.josebieco.vpmissions.core.model.Rank;
 import com.josebieco.vpmissions.core.model.Tier;
@@ -24,8 +26,8 @@ import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Client-side display of objectives (board screen, later the HUD and journal): the target icon, its translated name
- * and the objective description. Targets are {@code "ns:id"} or tags {@code "#ns:tag"}; unknown ids fall back to a
+ * Client-side display of objectives (board screen, HUD and journal): the target icon, its translated name and the
+ * objective description; also issuer, dimension and biome names. Targets are {@code "ns:id"} or tags {@code "#ns:tag"}; unknown ids fall back to a
  * readable form of the id.
  *
  * <p>Icons (Task 13): item/block → itself; entity → its spawn egg (none → skeleton skull); biome → compass;
@@ -98,6 +100,29 @@ public final class TargetDisplay {
 
     public static Component rankName(Rank rank) {
         return Component.translatable("vpmissions.rank." + rank.id());
+    }
+
+    /** Board → "Mission Board"; villager → its custom name, else its translated profession. */
+    public static Component issuerName(Issuer issuer) {
+        if (issuer.type() == IssuerType.BOARD) return Component.translatable("block.vpmissions.mission_board");
+        if (issuer.villagerName() != null) return Component.literal(issuer.villagerName());
+        Identifier profession = issuer.profession() == null ? null : Identifier.tryParse(issuer.profession());
+        if (profession == null) return Component.translatable("entity.minecraft.villager");
+        return Component.translatable("entity." + profession.getNamespace() + ".villager." + profession.getPath());
+    }
+
+    /** {@code vpmissions.dimension.<ns>.<path>}, falling back to a readable form of the id (modded dimensions). */
+    public static Component dimensionName(String dimension) {
+        Identifier id = Identifier.tryParse(dimension);
+        if (id == null) return Component.literal(dimension);
+        return Component.translatableWithFallback(Util.makeDescriptionId("vpmissions.dimension", id), readable(id));
+    }
+
+    /** The vanilla biome name ({@code biome.<ns>.<path>}), falling back to a readable form of the id. */
+    public static Component biomeName(String biome) {
+        Identifier id = Identifier.tryParse(biome);
+        if (id == null) return Component.literal(biome);
+        return Component.translatableWithFallback(Util.makeDescriptionId("biome", id), readable(id));
     }
 
     /** The registry entry for an id, or the first element of a tag (tags as synced to the client). */

@@ -1,6 +1,7 @@
 package com.josebieco.vpmissions.client;
 
 import com.josebieco.vpmissions.VpMissions;
+import com.josebieco.vpmissions.client.screen.JournalScreen;
 import com.josebieco.vpmissions.mc.config.VpmClientConfig;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -34,7 +35,7 @@ public final class VpmKeybinds {
     private static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
         while (OPEN_JOURNAL.consumeClick()) {
-            // The journal screen arrives in Task 16; until then the click is consumed so it doesn't pile up.
+            if (mc.player != null && mc.gui.screen() == null) JournalScreen.open();
         }
         while (TOGGLE_HUD.consumeClick()) {
             if (mc.player == null) continue;

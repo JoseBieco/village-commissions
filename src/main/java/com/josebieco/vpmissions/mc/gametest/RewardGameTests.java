@@ -330,7 +330,7 @@ final class RewardGameTests {
         h.succeed();
     }
 
-    /** End to end: 9 rank points + a COMMON turn-in (1 point) through the handler → APPRENTICE, RANK_UP and SyncRank sent. */
+    /** End to end: 9 rank points + a COMMON turn-in (1 point) through the handler → APPRENTICE, RANK_UP and SyncRank (points + stats) sent. */
     static void turnInRankUpViaHandler(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos pos = placeBoard(h);
@@ -360,7 +360,10 @@ final class RewardGameTests {
             h.assertValueEqual(events.stream().map(MissionEvent::type).toList(),
                     List.of(MissionEvent.Type.TURNED_IN, MissionEvent.Type.RANK_UP), "events sent");
             h.assertValueEqual(events.get(1).rank(), Rank.APPRENTICE, "RANK_UP rank");
-            h.assertTrue(sent.contains(new SyncRank(10)), "SyncRank(10) sent");
+            List<SyncRank> ranks = sent.stream().filter(SyncRank.class::isInstance).map(SyncRank.class::cast).toList();
+            h.assertTrue(ranks.stream().anyMatch(r -> r.rankPoints() == 10
+                    && r.stats().byStatus(MissionStatus.COMPLETED) == 1
+                    && r.stats().completedByKind(ObjectiveKind.MINE_BLOCK) == 1), "SyncRank(10, 1 completed) sent");
         } finally {
             stopObserving.run();
             remove(h, p);

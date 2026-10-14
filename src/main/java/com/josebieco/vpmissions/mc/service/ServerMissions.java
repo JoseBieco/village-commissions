@@ -36,10 +36,10 @@ public final class ServerMissions {
         markDirtyAndSync(p);
     }
 
-    /** Marks the state for saving and sends the rank points to the client (the rank derives from them). */
+    /** Marks the state for saving and sends the rank points (the rank derives from them) and stats to the client. */
     public static void syncRank(ServerPlayer p) {
         attachment(p).markDirty();
-        VpmNetwork.sendToPlayer(p, new SyncRank(state(p).rankPoints()));
+        VpmNetwork.sendToPlayer(p, SyncRank.of(state(p)));
     }
 
     /** Call after a progress change: marks the state for saving and queues the delta (sent at the end of the tick). */

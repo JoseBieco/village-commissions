@@ -95,7 +95,7 @@ public final class MissionBoardScreen extends Screen {
     private int top;
 
     public MissionBoardScreen(OpenBoardScreen msg, ClientMissionCache cache) {
-        super(title(msg.issuer()));
+        super(TargetDisplay.issuerName(msg.issuer()));
         this.cache = cache;
         this.issuer = msg.issuer();
         this.offers = msg.offers();
@@ -117,14 +117,6 @@ public final class MissionBoardScreen extends Screen {
         loot = msg.lootItems();
         pendingTicks = 0;
         rebuildRows();
-    }
-
-    private static Component title(Issuer issuer) {
-        if (issuer.type() == IssuerType.BOARD) return Component.translatable("block.vpmissions.mission_board");
-        if (issuer.villagerName() != null) return Component.literal(issuer.villagerName());
-        Identifier profession = issuer.profession() == null ? null : Identifier.tryParse(issuer.profession());
-        if (profession == null) return Component.translatable("entity.minecraft.villager");
-        return Component.translatable("entity." + profession.getNamespace() + ".villager." + profession.getPath());
     }
 
     // ---- state ----

@@ -164,4 +164,35 @@ class CoreJsonTest {
         assertThrows(CoreJson.CoreJsonException.class, () -> CoreJson.readState(new com.google.gson.JsonArray()));
         assertThrows(CoreJson.CoreJsonException.class, () -> CoreJson.readState((com.google.gson.JsonElement) null));
     }
+
+    @Test void statsRoundTrip() {
+        com.josebieco.vpmissions.core.state.MissionStats st = new com.josebieco.vpmissions.core.state.MissionStats();
+        st.setByStatus(MissionStatus.COMPLETED, 7);
+        st.setByStatus(MissionStatus.EXPIRED, 2);
+        st.setCompletedByKind(ObjectiveKind.KILL_BOSS, 3);
+        st.bossesKilled().put("minecraft:wither", 2);
+        st.bossesKilled().put("minecraft:ender_dragon", 1);
+        com.josebieco.vpmissions.core.state.MissionStats r = CoreJson.readStats(CoreJson.writeStats(st));
+        assertEquals(7, r.byStatus(MissionStatus.COMPLETED));
+        assertEquals(2, r.byStatus(MissionStatus.EXPIRED));
+        assertEquals(0, r.byStatus(MissionStatus.CANCELLED));
+        assertEquals(3, r.completedByKind(ObjectiveKind.KILL_BOSS));
+        assertEquals(java.util.Map.of("minecraft:wither", 2, "minecraft:ender_dragon", 1), r.bossesKilled());
+    }
+
+    @Test void statsReadIsTolerant() {
+        JsonObject j = new JsonObject();
+        JsonObject byStatus = new JsonObject();
+        byStatus.addProperty("completed", "x");
+        byStatus.addProperty("bogus", 4);
+        byStatus.addProperty("cancelled", 5);
+        j.add("byStatus", byStatus);
+        j.addProperty("completedByKind", 3);
+        com.josebieco.vpmissions.core.state.MissionStats r = CoreJson.readStats(j);
+        assertEquals(0, r.byStatus(MissionStatus.COMPLETED));
+        assertEquals(5, r.byStatus(MissionStatus.CANCELLED));
+        assertEquals(0, r.completedByKind(ObjectiveKind.VISIT));
+        assertTrue(CoreJson.readStats(new com.google.gson.JsonArray()).bossesKilled().isEmpty());
+        assertTrue(CoreJson.readStats((com.google.gson.JsonElement) null).bossesKilled().isEmpty());
+    }
 }

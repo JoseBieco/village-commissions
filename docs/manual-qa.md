@@ -110,3 +110,15 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] "Compact" e "Title" alternam o painel na hora, com o texto On/Off, e persistem; "Reset to Default" volta ao canto superior direito com deslocamento 0.
 - [ ] Mudar a GUI scale (1–4, Auto) depois de salvar uma posição em um canto/borda → o painel continua inteiro visível, tanto na tela de edição quanto no HUD.
 - [ ] Textos em en_us e pt_br (nenhuma chave crua). O botão "Editar HUD" do Diário é da Tarefa 16 (usar `HudEditScreen.open(parentScreen)`).
+
+## Tarefa 16 — Diário de Missões
+
+- [ ] `J` abre o Diário (janela e abas laterais dos Advancements, sem pausar); `J` (com a busca sem foco) ou Esc fecha. A aba aberta por último é lembrada.
+- [ ] Ativas: com `/vpmissions give` (2–3 missões, uma com prazo < 1 dia): ícone, descrição na cor do tier, progresso (verde "Pronta para entregar" quando pronta), tempo restante em dias/horas de jogo (amarelo se < 1 dia; `/time set` não muda), emissor (Quadro de Missões / nome customizado / profissão) e origem (dimensão + XYZ). Roda do mouse rola a lista com barra à direita.
+- [ ] Cancelar: abre o ConfirmScreen vanilla; "Não" volta ao Diário sem mudanças; "Sim" volta ao Diário e a missão some quando o sync chega (aparece em Canceladas/Expiradas).
+- [ ] Concluídas: após `complete` + entrega em quadro e villager: ícones das recompensas com contagem e tooltip, "+N XP", "Dia N · data real" no formato do idioma (en_us vs pt_br), local (dimensão + XYZ + bioma traduzido) e emissor.
+- [ ] Canceladas/Expiradas: status (Cancelada vermelho / Expirada dourado), dia + data, progresso, origem e emissor.
+- [ ] Paginação com mais de 20 entradas (`<`/`>`, rótulo "1 / 2"; botões desativados nas pontas). Busca: digitar "iron"/"ferro" filtra ~300 ms após parar de digitar, volta à página 1; resultado vazio mostra "Nenhuma missão corresponde à busca".
+- [ ] Estatísticas: rank, barra de XP até o próximo rank com "pontos / próximo", totais por status, por tipo e chefes derrotados; atualiza após entrega/cancelamento/expiração (R18); "Lenda" mostra a barra cheia.
+- [ ] "Editar HUD" abre a tela de edição; Done/Esc volta ao Diário na mesma aba.
+- [ ] Todos os textos em en_us e pt_br (nenhuma chave crua; títulos longos cortados com reticências) e GUI scale 1–4 sem sobreposição da janela com os botões de baixo.
