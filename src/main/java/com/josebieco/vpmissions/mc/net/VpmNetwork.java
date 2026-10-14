@@ -21,8 +21,8 @@ import net.minecraftforge.network.SimpleChannel;
 
 /**
  * The mod's single play channel (spec §9.3, api-notes §5). Every handler runs on the main thread ({@code addMain}).
- * Client → server handlers go to {@link ServerPayloadHandlers}; server → client payloads go to the installed
- * {@link ClientPayloadSink}.
+ * Client → server handlers go to {@link ServerPayloadHandlers} (rate-limited by {@link PayloadThrottle}); server →
+ * client payloads go to the installed {@link ClientPayloadSink}.
  */
 public final class VpmNetwork {
     public static final int PROTOCOL_VERSION = 1;
@@ -45,7 +45,7 @@ public final class VpmNetwork {
                     .addMain(AcceptOffer.class, AcceptOffer.STREAM_CODEC, fromPlayer(ServerPayloadHandlers::accept))
                     .addMain(TurnIn.class, TurnIn.STREAM_CODEC, fromPlayer(ServerPayloadHandlers::turnIn))
                     .addMain(CancelMission.class, CancelMission.STREAM_CODEC, fromPlayer(ServerPayloadHandlers::cancel))
-                    .addMain(RequestHistory.class, RequestHistory.STREAM_CODEC, fromPlayer(ServerPayloadHandlers::history))
+                    .addMain(RequestHistory.class, RequestHistory.STREAM_CODEC, latestFromPlayer(ServerPayloadHandlers::history))
             .build();
 
     private VpmNetwork() {}
@@ -68,10 +68,18 @@ public final class VpmNetwork {
         CHANNEL.send(msg, PacketDistributor.SERVER.noArg());
     }
 
+    /** History requests: the journal waits for the answer to its latest request, so a throttled one is deferred. */
+    private static <M> BiConsumer<M, CustomPayloadEvent.Context> latestFromPlayer(BiConsumer<ServerPlayer, M> handler) {
+        return (msg, ctx) -> {
+            ServerPlayer sender = ctx.getSender();
+            if (sender != null) PayloadThrottle.latest(sender, msg, handler);
+        };
+    }
+
     private static <M> BiConsumer<M, CustomPayloadEvent.Context> fromPlayer(BiConsumer<ServerPlayer, M> handler) {
         return (msg, ctx) -> {
             ServerPlayer sender = ctx.getSender();
-            if (sender != null) handler.accept(sender, msg);
+            if (sender != null && PayloadThrottle.allow(sender, msg)) handler.accept(sender, msg);
         };
     }
 }

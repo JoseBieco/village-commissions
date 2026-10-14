@@ -10,6 +10,7 @@ import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.data.Attachments;
 import com.josebieco.vpmissions.mc.data.MissionTemplateLoader;
 import com.josebieco.vpmissions.mc.net.MissionSync;
+import com.josebieco.vpmissions.mc.net.PayloadThrottle;
 import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.registry.VpmBlockEntities;
 import com.josebieco.vpmissions.mc.registry.VpmBlocks;
@@ -42,6 +43,7 @@ public final class VpMissions {
         IssuerInteractions.register();
         ObjectiveTrackers.register();
         VpmNetwork.init();
+        PayloadThrottle.register();
         MissionSync.register();
         VpmCommands.register();
         ExpiryTicker.register();

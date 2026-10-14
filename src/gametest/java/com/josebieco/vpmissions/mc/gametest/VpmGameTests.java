@@ -87,6 +87,8 @@ public final class VpmGameTests {
             TEST_FUNCTIONS.register("cancel_and_history_via_handler", () -> NetGameTests::cancelAndHistoryViaHandler);
     public static final RegistryObject<Consumer<GameTestHelper>> HISTORY_QUERY_FILTERS_AND_SEARCHES =
             TEST_FUNCTIONS.register("history_query_filters_and_searches", () -> NetGameTests::historyQueryFiltersAndSearches);
+    public static final RegistryObject<Consumer<GameTestHelper>> PAYLOAD_THROTTLE_IGNORES_SAME_TICK_REPEATS =
+            TEST_FUNCTIONS.register("payload_throttle_ignores_same_tick_repeats", () -> NetGameTests::payloadThrottleIgnoresSameTickRepeats);
     public static final RegistryObject<Consumer<GameTestHelper>> DELTAS_BATCHED_PER_TICK =
             TEST_FUNCTIONS.register("deltas_batched_per_tick", () -> NetGameTests::deltasBatchedPerTick);
     public static final RegistryObject<Consumer<GameTestHelper>> FULL_SYNC_PRUNES_QUEUED_DELTAS =

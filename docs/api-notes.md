@@ -667,6 +667,14 @@ ServerAboutToStartEvent.BUS.addListener(e ->
 
 ---
 
+## 16. Diversos (fix final da revisão)
+
+Fontes: `net/minecraft/server/MinecraftServer.java`, `net/minecraft/server/players/PlayerList.java`.
+
+- `MinecraftServer.getTickCount()` → `int`, contador de ticks do servidor desde que ele iniciou (recomeça em cada servidor; não é o `gameTime` do mundo). Usado no `PayloadThrottle` (cooldown C→S por jogador/tipo).
+- `PlayerList.getPlayer(UUID)` → `ServerPlayer` ou `null` (jogador online com esse UUID; após respawn devolve o objeto novo).
+- Para adiar trabalho até o fim de um tick: `TickEvent.ServerTickEvent.Post.BUS.addListener(e -> ... e.server() ...)` (mesmo padrão do `MissionSync`).
+
 ## Build / testes
 
 - `./gradlew build` → compila + roda JUnit. JUnit 5 configurado com BOM `org.junit:junit-bom:5.13.4` + `junit-jupiter` + `testRuntimeOnly 'org.junit.platform:junit-platform-launcher'` (Gradle 9 exige o launcher explícito) e `tasks.named('test', Test) { useJUnitPlatform() }`. Verificado: 1 teste JUnit temporário rodou e passou sob ForgeGradle 7.0.40 / Gradle 9.7.1.

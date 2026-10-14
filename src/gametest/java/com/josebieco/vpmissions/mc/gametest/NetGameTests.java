@@ -18,6 +18,7 @@ import com.josebieco.vpmissions.mc.board.MissionBoardBlockEntity;
 import com.josebieco.vpmissions.mc.board.OfferStore;
 import com.josebieco.vpmissions.mc.net.ActionResult;
 import com.josebieco.vpmissions.mc.net.MissionSync;
+import com.josebieco.vpmissions.mc.net.PayloadThrottle;
 import com.josebieco.vpmissions.mc.net.ServerPayloadHandlers;
 import com.josebieco.vpmissions.mc.net.payloads.AcceptOffer;
 import com.josebieco.vpmissions.mc.net.payloads.CancelMission;
@@ -274,6 +275,37 @@ final class NetGameTests {
         h.assertValueEqual(empty.totalCount(), 0, "no match");
         h.assertValueEqual(empty.page(), 0, "no match page");
         h.succeed();
+    }
+
+    /**
+     * M3: a client → server payload type is handled at most once per {@link PayloadThrottle#COOLDOWN_TICKS} per
+     * player: a second accept/turn-in/cancel in the same tick is ignored (other types are not). A second history
+     * request in the same tick is not answered now but, being the latest, after the cooldown.
+     */
+    static void payloadThrottleIgnoresSameTickRepeats(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        SentPayloads sent = SentPayloads.capture(p);
+        CancelMission cancel = new CancelMission(UUID.randomUUID());
+        h.assertTrue(PayloadThrottle.allow(p, cancel), "first cancel");
+        h.assertFalse(PayloadThrottle.allow(p, cancel), "second cancel in the same tick is ignored");
+        h.assertTrue(PayloadThrottle.allow(p, AcceptOffer.of(boardIssuer(), UUID.randomUUID())), "another payload type");
+
+        PayloadThrottle.latest(p, new RequestHistory(HistoryFilter.COMPLETED, "first", 0), ServerPayloadHandlers::history);
+        PayloadThrottle.latest(p, new RequestHistory(HistoryFilter.COMPLETED, "second", 0), ServerPayloadHandlers::history);
+        PayloadThrottle.latest(p, new RequestHistory(HistoryFilter.COMPLETED, "third", 0), ServerPayloadHandlers::history);
+        h.assertValueEqual(sent.of(HistoryPage.class).stream().map(HistoryPage::query).toList(), List.of("first"),
+                "answered in the same tick");
+        h.runAfterDelay(PayloadThrottle.COOLDOWN_TICKS + 1, () -> {
+            try {
+                h.assertValueEqual(sent.of(HistoryPage.class).stream().map(HistoryPage::query).toList(),
+                        List.of("first", "third"), "the latest deferred request is answered after the cooldown");
+                h.assertTrue(PayloadThrottle.allow(p, cancel), "cancel after the cooldown");
+            } finally {
+                sent.close();
+                remove(h, p);
+            }
+            h.succeed();
+        });
     }
 
     /**
