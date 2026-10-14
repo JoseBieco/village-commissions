@@ -28,7 +28,7 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
  * server sends after every accept). The first full sync of a session (login) is the baseline and shows nothing;
  * respawn / dimension-change re-syncs carry the same ids. A mission given by {@code /vpmissions give} also counts.</li>
  * <li>READY (R7): a {@link MissionDelta} change with {@code statusChanged} and status READY_TO_TURN_IN for a mission
- * present in the cache.</li>
+ * present in the cache, once per mission ({@link ReadyToastTracker}: collect missions can flip READY ↔ ACTIVE).</li>
  * <li>TURNED_IN / EXPIRED / RANK_UP (R22): from {@link MissionEvent}; the server plays the sounds.</li>
  * </ul>
  */
@@ -36,6 +36,7 @@ public final class ClientPayloadHandler implements ClientPayloadSink {
     private final ClientMissionCache cache;
     /** False until the session's first full sync (the baseline for ACCEPTED toasts); reset on logout. */
     private boolean synced;
+    private final ReadyToastTracker readyToasts = new ReadyToastTracker();
 
     private ClientPayloadHandler(ClientMissionCache cache) {
         this.cache = cache;
@@ -48,16 +49,17 @@ public final class ClientPayloadHandler implements ClientPayloadSink {
         ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(e -> {
             cache.clear();
             handler.synced = false;
+            handler.readyToasts.clear();
         });
     }
 
     @Override
     public void handle(SyncActiveMissions msg) {
-        Set<UUID> before = new HashSet<>();
-        for (MissionInstance m : cache.active()) before.add(m.getId());
+        Set<UUID> before = activeIds();
         boolean baseline = !synced;
         synced = true;
         cache.apply(msg);
+        readyToasts.retainActive(activeIds());
         if (baseline) return;
         for (MissionInstance m : cache.active()) {
             if (!before.contains(m.getId())) MissionToast.show(MissionToast.of(MissionToast.Type.ACCEPTED, m));
@@ -67,12 +69,21 @@ public final class ClientPayloadHandler implements ClientPayloadSink {
     @Override
     public void handle(MissionDelta msg) {
         cache.apply(msg);
+        readyToasts.retainActive(activeIds());
         for (MissionDelta.Change c : msg.changes()) {
             if (!c.statusChanged() || c.status() != MissionStatus.READY_TO_TURN_IN) continue;
             for (MissionInstance m : cache.active()) {
-                if (m.getId().equals(c.missionId())) MissionToast.show(MissionToast.of(MissionToast.Type.READY, m));
+                if (m.getId().equals(c.missionId()) && readyToasts.firstReady(m.getId())) {
+                    MissionToast.show(MissionToast.of(MissionToast.Type.READY, m));
+                }
             }
         }
+    }
+
+    private Set<UUID> activeIds() {
+        Set<UUID> ids = new HashSet<>();
+        for (MissionInstance m : cache.active()) ids.add(m.getId());
+        return ids;
     }
 
     @Override
