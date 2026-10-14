@@ -16,6 +16,7 @@ import com.josebieco.vpmissions.core.state.PlayerMissionState;
 import com.josebieco.vpmissions.core.state.ProgressChange;
 import com.josebieco.vpmissions.mc.board.MissionBoardBlockEntity;
 import com.josebieco.vpmissions.mc.board.OfferStore;
+import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.net.ActionResult;
 import com.josebieco.vpmissions.mc.net.MissionSync;
 import com.josebieco.vpmissions.mc.net.PayloadThrottle;
@@ -474,13 +475,14 @@ final class NetGameTests {
         h.assertValueEqual(cache.active().size(), 1, "unknown mission in a delta is ignored");
 
         OpenBoardScreen screen = OpenBoardScreen.of(boardIssuer(), List.of(offer), List.of(m.getId()),
-                List.of(List.of("minecraft:bread", "minecraft:emerald")), true);
+                List.of(List.of("minecraft:bread", "minecraft:emerald")), 1.5, true);
         cache.apply(roundTrip(h, OpenBoardScreen.STREAM_CODEC, screen));
         OpenBoardScreen got = cache.board().orElseThrow();
         h.assertValueEqual(got.issuer(), boardIssuer(), "screen issuer");
         h.assertValueEqual(got.offers(), List.of(offer), "screen offers");
         h.assertValueEqual(got.turnInIds(), List.of(m.getId()), "screen turn-ins");
         h.assertValueEqual(got.lootItems(), List.of(List.of("minecraft:bread", "minecraft:emerald")), "screen loot");
+        h.assertValueEqual(got.xpMultiplier(), 1.5, "screen XP multiplier (M4)");
         h.assertTrue(got.refresh(), "screen refresh flag (R24)");
 
         cache.apply(roundTrip(h, HistoryPage.STREAM_CODEC, HistoryPage.of(HistoryFilter.COMPLETED, "iron", 1, 21, List.of(m))));
@@ -543,6 +545,7 @@ final class NetGameTests {
             h.assertValueEqual(atBoard.offers(), OfferStore.offersFor(level, board), "screen offers");
             h.assertValueEqual(atBoard.lootItems().size(), atBoard.offers().size(), "one loot list per offer");
             h.assertValueEqual(atBoard.turnInIds(), List.of(boardMission.getId()), "board turn-ins while villager lives");
+            h.assertValueEqual(atBoard.xpMultiplier(), VpmServerConfig.XP_MULTIPLIER.get(), "server XP multiplier sent (M4)");
 
             OpenBoardScreen atVillager = IssuerInteractions.screenFor(p, level, villagerIssuer, false);
             h.assertValueEqual(atVillager.turnInIds(), List.of(villagerMission.getId()), "villager turn-ins");

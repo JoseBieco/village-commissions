@@ -12,6 +12,7 @@ import com.josebieco.vpmissions.core.model.MissionInstance;
 import com.josebieco.vpmissions.core.model.MissionOffer;
 import com.josebieco.vpmissions.core.model.MissionStatus;
 import com.josebieco.vpmissions.core.model.ObjectiveSpec;
+import com.josebieco.vpmissions.core.reward.RewardCalculator;
 import com.josebieco.vpmissions.core.state.AcceptResult;
 import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.net.payloads.AcceptOffer;
@@ -84,6 +85,7 @@ public final class MissionBoardScreen extends Screen {
     private List<MissionOffer> offers;
     private List<UUID> turnInIds;
     private List<List<String>> loot;
+    private double xpMultiplier;
     private List<Row> rows = List.of();
     private int selected = -1;
     private int scroll;
@@ -102,6 +104,7 @@ public final class MissionBoardScreen extends Screen {
         this.offers = msg.offers();
         this.turnInIds = msg.turnInIds();
         this.loot = msg.lootItems();
+        this.xpMultiplier = msg.xpMultiplier();
         rebuildRows();
     }
 
@@ -116,6 +119,7 @@ public final class MissionBoardScreen extends Screen {
         offers = msg.offers();
         turnInIds = msg.turnInIds();
         loot = msg.lootItems();
+        xpMultiplier = msg.xpMultiplier();
         pendingTicks = 0;
         rebuildRows();
     }
@@ -361,7 +365,7 @@ public final class MissionBoardScreen extends Screen {
         long days = BoardModel.days(o.timeLimitTicks());
         y = line(g, days == 0 ? Component.translatable("vpmissions.board.no_time_limit")
                 : Component.translatable(days == 1 ? "vpmissions.board.deadline_day" : "vpmissions.board.deadline_days", days), y);
-        y = line(g, Component.translatable("vpmissions.board.xp", o.reward().xp()), y);
+        y = line(g, Component.translatable("vpmissions.board.xp", RewardCalculator.finalXp(o.reward().xp(), xpMultiplier)), y);
         if (locked(o)) {
             g.text(font, requiresRank(o), left + DETAILS_X, y, -1, true);
         }
@@ -394,7 +398,7 @@ public final class MissionBoardScreen extends Screen {
         int y = extractDescription(g, m.getObjective(), top + 18);
         y = extractTier(g, TargetDisplay.tierName(m.getTier()), y);
         y = line(g, Component.translatable("vpmissions.board.progress", m.getProgress(), m.getObjective().count()), y);
-        y = line(g, Component.translatable("vpmissions.board.xp", m.getRewardSpec().xp()), y);
+        y = line(g, Component.translatable("vpmissions.board.xp", RewardCalculator.finalXp(m.getRewardSpec().xp(), xpMultiplier)), y);
         if (m.getStatus() == MissionStatus.READY_TO_TURN_IN) {
             g.text(font, Component.translatable("vpmissions.board.ready").withStyle(ChatFormatting.GREEN), left + DETAILS_X, y, -1, true);
             y += 10;

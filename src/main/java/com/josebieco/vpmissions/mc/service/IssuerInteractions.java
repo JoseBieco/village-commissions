@@ -5,6 +5,7 @@ import com.josebieco.vpmissions.core.model.MissionInstance;
 import com.josebieco.vpmissions.core.model.MissionOffer;
 import com.josebieco.vpmissions.core.state.TurnInRules;
 import com.josebieco.vpmissions.mc.board.OfferStore;
+import com.josebieco.vpmissions.mc.config.VpmServerConfig;
 import com.josebieco.vpmissions.mc.net.VpmNetwork;
 import com.josebieco.vpmissions.mc.net.payloads.OpenBoardScreen;
 import java.util.ArrayList;
@@ -78,6 +79,6 @@ public final class IssuerInteractions {
         List<List<String>> lootItems = offers.stream()
                 .map(o -> loot.computeIfAbsent(o.reward().lootTable(), t -> LootPreview.possibleItems(level.getServer(), t)))
                 .toList();
-        return OpenBoardScreen.of(issuer, offers, turnIns, lootItems, refresh);
+        return OpenBoardScreen.of(issuer, offers, turnIns, lootItems, VpmServerConfig.XP_MULTIPLIER.get(), refresh);
     }
 }
