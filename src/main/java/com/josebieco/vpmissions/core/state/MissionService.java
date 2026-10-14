@@ -21,6 +21,10 @@ public final class MissionService {
     public AcceptResult canAccept(PlayerMissionState s, MissionOffer o) {
         Rank rank = s.rank();
         if (o.requiredRank().compareTo(rank) > 0) return AcceptResult.RANK_TOO_LOW;
+        // One event credits every matching active mission, so the same template twice would double-count.
+        for (MissionInstance m : s.active()) {
+            if (m.getTemplateId().equals(o.templateId())) return AcceptResult.ALREADY_ACTIVE;
+        }
         if (s.active().size() >= rank.maxActive()) return AcceptResult.NO_SLOT;
         return AcceptResult.OK;
     }
@@ -31,7 +35,7 @@ public final class MissionService {
         return acceptUnchecked(s, o, issuer, gameTime);
     }
 
-    /** Admin path: accepts the offer ignoring the rank and slot limits. */
+    /** Admin path: accepts the offer ignoring the rank, slot and one-per-template limits. */
     public MissionInstance acceptUnchecked(PlayerMissionState s, MissionOffer o, Issuer issuer, long gameTime) {
         Long deadline = o.timeLimitTicks() > 0 ? gameTime + o.timeLimitTicks() : null;
         MissionInstance m = new MissionInstance(UUID.randomUUID(), o.templateId(), o.objective(), o.tier(),

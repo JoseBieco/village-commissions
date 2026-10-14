@@ -108,6 +108,17 @@ final class NetGameTests {
             h.assertValueEqual(ActionResult.OFFER_TAKEN.messageKey(), "vpmissions.msg.offer_taken", "message key");
             h.assertValueEqual(ServerMissions.state(p).active().size(), 1, "missions after the second accept");
 
+            // M2: another offer of the template already active (as from a second board) is refused
+            MissionOffer sameTemplate = new MissionOffer(UUID.randomUUID(), offer.templateId(), offer.objective(),
+                    offer.tier(), offer.reward(), offer.timeLimitTicks(), offer.requiredRank());
+            if (!(level.getBlockEntity(pos) instanceof MissionBoardBlockEntity board)) throw new IllegalStateException("no board");
+            board.set(List.of(sameTemplate), board.cycle());
+            h.assertValueEqual(ServerPayloadHandlers.accept(p, AcceptOffer.of(issuer, sameTemplate.offerId())),
+                    ActionResult.ALREADY_ACTIVE, "same template while active");
+            h.assertValueEqual(ActionResult.ALREADY_ACTIVE.messageKey(), "vpmissions.msg.already_active", "message key");
+            h.assertTrue(offered(level, issuer, sameTemplate.offerId()), "refused offer stays on the board");
+            h.assertValueEqual(ServerMissions.state(p).active().size(), 1, "missions after the same-template accept");
+
             h.assertValueEqual(ServerPayloadHandlers.accept(p, new AcceptOffer("{not an issuer", offer.offerId())),
                     ActionResult.IGNORED, "garbage issuer");
             Issuer elsewhere = new Issuer(IssuerType.BOARD, "minecraft:overworld", pos.above(5).asLong(), null, null, null);
@@ -567,8 +578,9 @@ final class NetGameTests {
         return new Issuer(IssuerType.BOARD, "minecraft:overworld", 0L, null, null, null);
     }
 
+    /** A unique template id per offer: a template can be active only once per player (fix M2). */
     private static MissionOffer offer(String target) {
-        return new MissionOffer(UUID.randomUUID(), "vpmissions:mine_iron",
+        return new MissionOffer(UUID.randomUUID(), "vpmissions:test_" + UUID.randomUUID(),
                 new ObjectiveSpec(ObjectiveKind.MINE_BLOCK, target, 16), Tier.COMMON,
                 new RewardSpec(80, "vpmissions:rewards/common"), 72000L, Rank.NOVICE);
     }

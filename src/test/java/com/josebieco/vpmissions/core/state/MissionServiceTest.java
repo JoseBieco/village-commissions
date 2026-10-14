@@ -15,8 +15,14 @@ class MissionServiceTest {
 
     private final MissionService svc = new MissionService(50);
 
+    /** Each offer gets its own template id (a template can be active only once per player). */
     private static MissionOffer offer(ObjectiveKind kind, String target, int count, Tier tier, long limit, Rank required) {
-        return new MissionOffer(UUID.randomUUID(), "vpmissions:t", new ObjectiveSpec(kind, target, count), tier,
+        return offer("vpmissions:t_" + UUID.randomUUID(), kind, target, count, tier, limit, required);
+    }
+
+    private static MissionOffer offer(String templateId, ObjectiveKind kind, String target, int count, Tier tier, long limit,
+            Rank required) {
+        return new MissionOffer(UUID.randomUUID(), templateId, new ObjectiveSpec(kind, target, count), tier,
                 new RewardSpec(60, "vpmissions:rewards/x"), limit, required);
     }
 
@@ -37,6 +43,28 @@ class MissionServiceTest {
         svc.accept(s, simple(), BOARD, 0L);
         assertEquals(AcceptResult.NO_SLOT, svc.canAccept(s, simple()));
         assertThrows(IllegalStateException.class, () -> svc.accept(s, simple(), BOARD, 0L));
+    }
+
+    @Test void acceptRejectsATemplateAlreadyActive() {
+        PlayerMissionState s = new PlayerMissionState();
+        MissionOffer first = offer("vpmissions:hunt", ObjectiveKind.KILL_ENTITY, "minecraft:zombie", 10, Tier.COMMON, 0, Rank.NOVICE);
+        MissionOffer sameTemplateOtherBoard = offer("vpmissions:hunt", ObjectiveKind.KILL_ENTITY, "minecraft:zombie", 12,
+                Tier.COMMON, 0, Rank.NOVICE);
+        svc.accept(s, first, BOARD, 0L);
+        assertEquals(AcceptResult.ALREADY_ACTIVE, svc.canAccept(s, sameTemplateOtherBoard));
+        assertThrows(IllegalStateException.class, () -> svc.accept(s, sameTemplateOtherBoard, BOARD, 0L));
+        assertEquals(AcceptResult.OK, svc.canAccept(s, simple()), "another template is fine");
+
+        svc.acceptUnchecked(s, sameTemplateOtherBoard, BOARD, 0L); // admin give bypasses the rule
+        assertEquals(2, s.active().stream().filter(m -> m.getTemplateId().equals("vpmissions:hunt")).count());
+    }
+
+    @Test void templateCanBeAcceptedAgainOnceClosed() {
+        PlayerMissionState s = new PlayerMissionState();
+        MissionOffer o = offer("vpmissions:hunt", ObjectiveKind.KILL_ENTITY, "minecraft:zombie", 10, Tier.COMMON, 0, Rank.NOVICE);
+        MissionInstance m = svc.accept(s, o, BOARD, 0L);
+        assertTrue(svc.cancel(s, m.getId(), 5L, 0L));
+        assertEquals(AcceptResult.OK, svc.canAccept(s, o));
     }
 
     @Test void acceptRejectsLowRank() {

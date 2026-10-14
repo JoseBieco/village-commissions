@@ -3,6 +3,7 @@
   "vpmissions.msg.offer_taken": "Esta oferta não está mais disponível.",
   "vpmissions.msg.no_slot": "Você não tem vaga para outra missão. Conclua ou cancele uma missão antes.",
   "vpmissions.msg.rank_too_low": "Seu rank é baixo demais para esta missão.",
+  "vpmissions.msg.already_active": "Você já tem uma missão ativa igual a esta.",
   "vpmissions.msg.too_far": "Você está longe demais.",
   "vpmissions.msg.missing_items": "Você não tem os itens necessários.",
   "vpmissions.msg.wrong_issuer": "Esta missão não pode ser entregue aqui.",

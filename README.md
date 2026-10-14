@@ -8,7 +8,7 @@ A Minecraft Forge mod (Forge 66 / Minecraft 26.3, mod id `vpmissions`) that adds
 
 - **Mission Board** block (`vpmissions:mission_board`), also generated in vanilla villages (plains, desert, savanna, taiga, snowy). Recipe: `P P P / W B W / W W W` (P = paper, B = book, W = any planks).
 - **Villager missions**: villagers with a profession offer 1 mission at Novice level and 2 from Apprentice on, themed by profession. **Shift + right-click** a villager to see its missions (a normal right-click still opens trading); villager missions are handed in to the same villager (or at any Mission Board if that villager is gone).
-- **Offers are shared** between players for a refresh cycle (default 2 game days); an accepted offer leaves the list.
+- **Offers are shared** between players for a refresh cycle (default 2 game days); an accepted offer leaves the list. You can't take a second copy of a mission you already have active (for example the same mission from another board).
 - **8 objective types**: collect, mine, kill, boss, visit, craft, fish and breed.
 - **74 bundled missions** across five tiers (common, uncommon, rare, epic, legendary), including the Ender Dragon, Wither, Warden and Elder Guardian.
 - **Ranks**: Novice, Apprentice, Adventurer, Veteran, Hero, Legend. A higher rank means more active missions and unlocks higher tiers.

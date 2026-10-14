@@ -155,6 +155,7 @@ public final class MissionBoardScreen extends Screen {
             switch (r) {
                 case NO_SLOT -> acceptButton.setTooltip(Tooltip.create(Component.translatable("vpmissions.msg.no_slot")));
                 case RANK_TOO_LOW -> acceptButton.setTooltip(Tooltip.create(requiresRank(o.offer())));
+                case ALREADY_ACTIVE -> acceptButton.setTooltip(Tooltip.create(Component.translatable("vpmissions.msg.already_active")));
                 case OK -> {}
             }
         }

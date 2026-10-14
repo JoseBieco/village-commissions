@@ -95,6 +95,7 @@ public final class ServerPayloadHandlers {
         AcceptResult can = ServerMissions.service().canAccept(state, offer.get());
         if (can == AcceptResult.NO_SLOT) return ActionResult.NO_SLOT;
         if (can == AcceptResult.RANK_TOO_LOW) return ActionResult.RANK_TOO_LOW;
+        if (can == AcceptResult.ALREADY_ACTIVE) return ActionResult.ALREADY_ACTIVE;
         // Single synchronous check-and-remove on the server thread: of two accepts only the first gets it (focus 1).
         if (!OfferStore.take(level, at.issuer(), offerId)) return ActionResult.OFFER_TAKEN;
         ServerMissions.service().accept(state, offer.get(), at.issuer(), level.getGameTime());

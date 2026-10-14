@@ -12,6 +12,7 @@ public enum ActionResult {
     OFFER_TAKEN("vpmissions.msg.offer_taken"),
     NO_SLOT("vpmissions.msg.no_slot"),
     RANK_TOO_LOW("vpmissions.msg.rank_too_low"),
+    ALREADY_ACTIVE("vpmissions.msg.already_active"),
     TOO_FAR("vpmissions.msg.too_far"),
     MISSING_ITEMS("vpmissions.msg.missing_items"),
     WRONG_ISSUER("vpmissions.msg.wrong_issuer");

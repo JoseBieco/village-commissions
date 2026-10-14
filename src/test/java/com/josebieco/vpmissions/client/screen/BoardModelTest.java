@@ -22,7 +22,11 @@ class BoardModelTest {
     }
 
     private static MissionInstance mission() {
-        return new MissionInstance(UUID.randomUUID(), "vpmissions:t", new ObjectiveSpec(ObjectiveKind.MINE_BLOCK, "minecraft:stone", 3),
+        return mission("vpmissions:m_" + UUID.randomUUID());
+    }
+
+    private static MissionInstance mission(String templateId) {
+        return new MissionInstance(UUID.randomUUID(), templateId, new ObjectiveSpec(ObjectiveKind.MINE_BLOCK, "minecraft:stone", 3),
                 Tier.COMMON, new RewardSpec(60, "vpmissions:rewards/x"), BOARD, 0L, null);
     }
 
@@ -32,6 +36,12 @@ class BoardModelTest {
         assertEquals(AcceptResult.NO_SLOT, BoardModel.acceptState(novice, List.of(mission(), mission()), 0));
         assertEquals(AcceptResult.OK, BoardModel.acceptState(novice, List.of(mission(), mission()), Rank.APPRENTICE.minPoints()));
         assertEquals(AcceptResult.RANK_TOO_LOW, BoardModel.acceptState(offer(Rank.VETERAN), List.of(), Rank.ADVENTURER.minPoints()));
+    }
+
+    @Test void acceptStateMirrorsAlreadyActive() {
+        MissionOffer novice = offer(Rank.NOVICE); // template vpmissions:t
+        assertEquals(AcceptResult.ALREADY_ACTIVE, BoardModel.acceptState(novice, List.of(mission("vpmissions:t")), 0));
+        assertEquals(AcceptResult.OK, BoardModel.acceptState(novice, List.of(mission()), 0));
     }
 
     @Test void acceptStateDoesNotTouchTheGivenList() {
