@@ -122,3 +122,10 @@ Passos que exigem jogo/GUI e não podem ser executados por agentes (ruling R1). 
 - [ ] Estatísticas: rank, barra de XP até o próximo rank com "pontos / próximo", totais por status, por tipo e chefes derrotados; atualiza após entrega/cancelamento/expiração (R18); "Lenda" mostra a barra cheia.
 - [ ] "Editar HUD" abre a tela de edição; Done/Esc volta ao Diário na mesma aba.
 - [ ] Todos os textos em en_us e pt_br (nenhuma chave crua; títulos longos cortados com reticências) e GUI scale 1–4 sem sobreposição da janela com os botões de baixo.
+
+## Tarefa 18 — Quadro gerado nas vilas
+
+- [ ] Em 5 mundos novos (um por tipo), `/locate structure minecraft:village_plains`, `village_desert`, `village_savanna`, `village_taiga`, `village_snowy` e ir até a vila: procurar o Quadro de Missões em pé sobre uma tora da madeira da vila (carvalho / selva / acácia / abeto / abeto descascado), virado para a rua, a poucos blocos dela. Em média ~1 por vila (algumas vilas não têm nenhum, algumas têm 2–3); se a primeira vila não tiver, testar a próxima (`/locate` de outro ponto).
+- [ ] O quadro gerado funciona: clique direito abre a tela com ofertas; aceitar uma oferta funciona. Dois quadros gerados (na mesma vila ou em vilas diferentes) mostram ofertas diferentes (sal próprio, R14).
+- [ ] Nenhum bloco jigsaw visível perto do quadro; nada flutuando; a tora e o quadro não ficam enterrados em terreno inclinado.
+- [ ] Log do servidor ao criar o mundo: sem `WARN` "Vanilla Plus Missions: ..." nem "Empty or non-existent pool".

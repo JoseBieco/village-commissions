@@ -18,6 +18,7 @@ import com.josebieco.vpmissions.mc.registry.VpmItems;
 import com.josebieco.vpmissions.mc.service.ExpiryTicker;
 import com.josebieco.vpmissions.mc.service.IssuerInteractions;
 import com.josebieco.vpmissions.mc.track.ObjectiveTrackers;
+import com.josebieco.vpmissions.mc.worldgen.VillageBoardInjector;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
@@ -46,6 +47,7 @@ public final class VpMissions {
         MissionSync.register();
         VpmCommands.register();
         ExpiryTicker.register();
+        VillageBoardInjector.register();
         if (FMLEnvironment.dist.isClient()) { // client classes only load on the client
             ClientPayloadHandler.install();
             MissionHudOverlay.register();

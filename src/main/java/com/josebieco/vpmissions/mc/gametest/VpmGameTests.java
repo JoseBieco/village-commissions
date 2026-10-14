@@ -145,6 +145,11 @@ public final class VpmGameTests {
     public static final RegistryObject<Consumer<GameTestHelper>> REFRESH_COMMAND =
             TEST_FUNCTIONS.register("refresh_command", () -> CommandGameTests::refreshCommand);
 
+    public static final RegistryObject<Consumer<GameTestHelper>> VILLAGE_BOARD_POOLS_INJECTED =
+            TEST_FUNCTIONS.register("village_board_pools_injected", () -> WorldgenGameTests::villageBoardPoolsInjected);
+    public static final RegistryObject<Consumer<GameTestHelper>> VILLAGE_BOARD_PIECE_GETS_FRESH_SALT =
+            TEST_FUNCTIONS.register("village_board_piece_gets_fresh_salt", () -> WorldgenGameTests::villageBoardPieceGetsFreshSalt);
+
     private VpmGameTests() {}
 
     /** The example template shipped in data/vpmissions/vpmissions/missions is loaded and indexed by "<ns>:<path>". */
