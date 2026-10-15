@@ -82,7 +82,8 @@ public final class VpmCommands {
 
     /**
      * Gives the player a mission rolled from the template (same roll as board offers), ignoring the rank, slot and
-     * one-per-template limits, up to {@value #MAX_GIVEN_ACTIVE} active missions. The issuer is a board issuer at the player's position in their dimension.
+     * one-per-template limits, up to {@value #MAX_GIVEN_ACTIVE} active missions. The issuer is a board issuer at the
+     * player's position in their dimension.
      */
     static int give(CommandSourceStack source, ServerPlayer target, String templateId) throws CommandSyntaxException {
         Optional<MissionTemplate> template = MissionTemplateLoader.current().get(templateId);
