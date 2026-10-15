@@ -154,3 +154,16 @@ Ambiente: servidor dedicado (`./gradlew runServer`, EULA aceito só em `run/`) +
 ### Proxy automatizado da Tarefa 19 (executado por agente, não substitui os itens acima)
 
 - `runServer --nogui` inicia ("Loaded 74 mission templates", "Done (3.301s)") e para limpo via `stop` no stdin. Sem ERROR/exceção do mod no log.
+
+## Correções da revisão final (I1–I3, M1–M9, T13)
+
+Nada abaixo foi executado por agente (R1).
+
+- [ ] I2: em en_us e pt_br, abrir o Quadro e o Diário com missões de tag/estrutura (ex.: `board_chop_logs`, `board_explore_ancient_city`, `cartographer_visit_village`) e conferir nomes traduzidos ("Troncos", "Cidade Antiga", "Vila"), não "Logs"/"Ancient City" gerados do id em pt_br.
+- [ ] I3: Diário com a aba Ativas vazia mostra a dica de Shift + clique direito; a tela do Quadro mostra a mesma dica abaixo do painel (não aparece na tela de um aldeão).
+- [ ] M1: missão de coletar pronta → soltar os itens (volta a Ativa) → pegar de novo: o toast "Pronta" aparece só na primeira vez.
+- [ ] M2: com uma missão ativa de um modelo, a mesma missão em outro Quadro fica com Aceitar desativado e tooltip "já tem uma missão ativa igual"; `/vpmissions give` ainda permite.
+- [ ] M3: clicar rápido nas páginas/abas do Histórico do Diário: a última página/aba pedida sempre aparece (nada fica "carregando").
+- [ ] M4: com `xpMultiplier = 2.0` no servidor dedicado, a tela do Quadro mostra o XP dobrado e a entrega dá esse valor.
+- [ ] M5/T13: renomear um aldeão com nome muito longo (`/data merge entity ... {CustomName:...}`), Shift + clique direito: a tela abre, o título é cortado com "...", aceitar e entregar funcionam sem desconectar.
+- [ ] M6: `/vpmissions give` repetido para além de 50 missões ativas mostra o erro traduzido.

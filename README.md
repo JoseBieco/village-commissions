@@ -60,17 +60,17 @@ The template id is `<namespace>:<id>`. Templates reload with `/reload`. An inval
 |---|---|---|
 | `objective.type` | yes | none |
 | `objective.target` | yes | none |
-| `objective.count` (`{min,max}`, integers, min <= max) | yes | none |
+| `objective.count` (`{min,max}`, integers, 0 <= min <= max) | yes | none |
 | `tier` (`common`, `uncommon`, `rare`, `epic`, `legendary`) | yes | none |
 | `sources` (`board`, `villager`) | no | `["board"]` |
 | `professions` (profession ids) | only if `sources` has `villager` | none |
 | `min_rank` | no | the rank that unlocks the tier |
 | `weight` (integer > 0) | no | `10` |
-| `time_limit_days` (`{min,max}` in game days) | no | no deadline |
-| `rewards.xp` (`{min,max}`) | no | the default range of the tier |
+| `time_limit_days` (`{min,max}` in game days, 0 <= min <= max) | no | no deadline |
+| `rewards.xp` (`{min,max}`, 0 <= min <= max) | no | the default range of the tier |
 | `rewards.loot_table` | no | `vpmissions:rewards/<tier>` |
 
-Each offer rolls `count`, the deadline and the XP inside the given ranges. Offers above the player rank are shown locked, with a tooltip.
+Every `{min,max}` range must use non-negative integers with `min <= max`; otherwise the template is skipped with a warning. Each offer rolls `count`, the deadline and the XP inside the given ranges. Offers above the player rank are shown locked, with a tooltip.
 
 ### Objective types
 
@@ -80,7 +80,7 @@ Each offer rolls `count`, the deadline and the XP inside the given ranges. Offer
 | `vpmissions:mine_block` | block id or block tag | blocks broken (player-placed ones ignored by default) |
 | `vpmissions:kill_entity` | entity type id or entity type tag | kills where the player lands the final blow (direct or projectile) |
 | `vpmissions:kill_boss` | boss entity type id | 1; every player who damaged the boss in the last 30 s and is within 128 blocks counts |
-| `vpmissions:visit` | biome id, biome tag (`#`) or structure id | 1; for structures the player must be inside a structure piece |
+| `vpmissions:visit` | biome id, biome tag (`#`), structure id or structure tag (`#`, e.g. `#minecraft:village`) | 1; for structures the player must be inside a structure piece |
 | `vpmissions:craft_item` | item id or item tag | items crafted |
 | `vpmissions:fish_item` | item id or item tag | items fished |
 | `vpmissions:breed_animal` | entity type id | babies bred |
@@ -152,6 +152,12 @@ All commands require permission level 2.
 | `/vpmissions rank set <player> <points>` | set the rank points |
 | `/vpmissions refresh <pos>` | re-roll the offers of the board at the position |
 
+## Known limitations
+
+- **Player-placed blocks** are remembered by position when a player places them and forgotten when a player breaks them. Blocks moved by pistons, picked up by endermen or destroyed by explosions are not followed: a placed block pushed by a piston (or carried by an enderman) counts as natural at its new position, and the old position stays marked, so a block that later appears there by other means (an enderman, lava meeting water) does not count for mining.
+- **Unreadable player data**: if a player's mission data cannot be read (corrupt, or saved by a newer version of the mod), the player starts with empty missions and the stored data is kept untouched instead of being overwritten. It stays in the player's data file (capability `vpmissions:player_missions`, key `state`, or `unreadable_state` once new progress is saved), so a server admin can inspect or restore it.
+- Tag and structure names come from the mod's language files; targets from other mods or datapacks that have no translation show a readable form of their id.
+
 ## License
 
 `mods.toml` declares the license as **All Rights Reserved**. The `LICENSE.txt` in the repository is the Minecraft Forge MDK license (LGPL 2.1 for Forge itself), which covers Forge, not the code of this mod. Minecraft is a trademark of Mojang AB; this mod is not affiliated with Mojang or Microsoft.
@@ -168,4 +174,5 @@ All commands require permission level 2.
 - **Criar missões:** arquivos JSON em `data/<namespace>/vpmissions/missions/<id>.json` (formato descrito acima); recarregue com `/reload`. Alvos usam `namespace:id`, e tags começam com `#`.
 - **Recompensas:** sobrescreva `data/vpmissions/loot_table/rewards/<tier>.json` ou use `rewards.loot_table` no modelo.
 - **Comandos** (permissão 2): `/vpmissions give|complete|reset|rank set|refresh`.
+- **Limitações conhecidas:** blocos colocados por jogadores são lembrados pela posição; pistões, endermen e explosões não são acompanhados (um bloco empurrado por pistão conta como natural na nova posição). Se os dados de missões de um jogador não puderem ser lidos, ele começa sem missões e os dados salvos são mantidos intactos (capability `vpmissions:player_missions`, chave `state` ou `unreadable_state`) para o admin inspecionar. Faixas `{min,max}` usam inteiros não negativos; `vpmissions:visit` aceita também tags de estrutura (`#minecraft:village`).
 - **Licença:** todos os direitos reservados (conforme `mods.toml`); a `LICENSE.txt` é a licença do Forge MDK.
