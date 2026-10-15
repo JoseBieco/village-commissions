@@ -1,6 +1,7 @@
 package com.josebieco.vpmissions.client.screen;
 
 import com.josebieco.vpmissions.client.ClientMissionCache;
+import com.josebieco.vpmissions.client.ClientText;
 import com.josebieco.vpmissions.client.TargetDisplay;
 import com.josebieco.vpmissions.client.screen.BoardModel.HeaderRow;
 import com.josebieco.vpmissions.client.screen.BoardModel.OfferRow;
@@ -296,7 +297,9 @@ public final class MissionBoardScreen extends Screen {
         super.extractRenderState(g, mouseX, mouseY, a);
         Component offersLabel = Component.translatable("vpmissions.board.offers");
         g.text(font, offersLabel, left + ROW_X + 44 - font.width(offersLabel) / 2, top + 6, LABEL_COLOR, false);
-        g.text(font, title, left + 49 + IMAGE_WIDTH / 2 - font.width(title) / 2, top + 6, LABEL_COLOR, false);
+        // a villager's custom name can be long: keep the title inside the details panel
+        FormattedCharSequence shownTitle = ClientText.fit(font, title, DETAILS_WIDTH);
+        g.text(font, shownTitle, left + 49 + IMAGE_WIDTH / 2 - font.width(shownTitle) / 2, top + 6, LABEL_COLOR, false);
         extractScroller(g);
         if (issuer.type() == IssuerType.BOARD) extractVillagerHint(g);
         Row row = selectedRow();
