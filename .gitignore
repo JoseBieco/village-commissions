@@ -27,3 +27,12 @@ forge*changelog.txt
 
 # superpowers workflow
 .superpowers/
+
+# Claude Code
+.claude/
+.claude*
+CLAUDE.md
+CLAUDE.local.md
+CLAUDE*.md
+.anthropic/
+claude.json
