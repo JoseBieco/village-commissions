@@ -13,6 +13,7 @@
   "vpmissions.command.rank_set": "Set the rank points of %s to %s.",
   "vpmissions.command.refresh": "Mission board at %s will regenerate its offers.",
   "vpmissions.command.unknown_template": "Unknown mission template: %s",
+  "vpmissions.command.too_many_active": "The player already has %s active missions; no more can be given.",
   "vpmissions.command.unknown_mission": "No active mission with id %s.",
   "vpmissions.command.already_ready": "Mission %s is already ready to turn in.",
   "vpmissions.command.no_board": "There is no mission board at %s.",

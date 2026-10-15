@@ -8,6 +8,7 @@ import com.josebieco.vpmissions.core.model.Rank;
 import com.josebieco.vpmissions.core.state.PlayerMissionState;
 import com.josebieco.vpmissions.mc.board.MissionBoardBlockEntity;
 import com.josebieco.vpmissions.mc.board.OfferStore;
+import com.josebieco.vpmissions.mc.command.VpmCommands;
 import com.josebieco.vpmissions.mc.registry.VpmBlocks;
 import com.josebieco.vpmissions.mc.service.IssuerResolver;
 import com.josebieco.vpmissions.mc.service.ServerMissions;
@@ -69,6 +70,14 @@ final class CommandGameTests {
             h.assertValueEqual(ServerMissions.state(player).rankPoints(), 120, "rank points");
             h.assertTrue(ServerMissions.state(player).rank() != Rank.NOVICE, "rank follows points");
             h.assertTrue(fails(level, player, "vpmissions rank set " + name + " -1"), "negative points must fail");
+
+            // M6: give stops at VpmCommands.MAX_GIVEN_ACTIVE active missions (the full sync must fit its payload cap)
+            while (ServerMissions.state(player).active().size() < VpmCommands.MAX_GIVEN_ACTIVE) {
+                run(level, player, "vpmissions give " + name + " " + TEMPLATE);
+            }
+            h.assertTrue(fails(level, player, "vpmissions give " + name + " " + TEMPLATE), "give past the cap must fail");
+            h.assertValueEqual(ServerMissions.state(player).active().size(), VpmCommands.MAX_GIVEN_ACTIVE,
+                    "active missions after a refused give");
 
             // reset
             run(level, player, "vpmissions reset " + name);

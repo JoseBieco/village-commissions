@@ -44,6 +44,11 @@ public final class VpmCommands {
     private static final String MISSION = "missionId";
     private static final String POINTS = "points";
     private static final String POS = "pos";
+    /**
+     * Highest active-mission count {@code give} builds up to: give ignores the rank's slot limit, and hundreds of
+     * missions would overflow the full-sync payload cap and kick the player on every login.
+     */
+    public static final int MAX_GIVEN_ACTIVE = 50;
 
     private VpmCommands() {}
 
@@ -76,12 +81,15 @@ public final class VpmCommands {
     }
 
     /**
-     * Gives the player a mission rolled from the template (same roll as board offers), ignoring rank and slot
-     * limits. The issuer is a board issuer at the player's position in their dimension.
+     * Gives the player a mission rolled from the template (same roll as board offers), ignoring the rank, slot and
+     * one-per-template limits, up to {@value #MAX_GIVEN_ACTIVE} active missions. The issuer is a board issuer at the player's position in their dimension.
      */
     static int give(CommandSourceStack source, ServerPlayer target, String templateId) throws CommandSyntaxException {
         Optional<MissionTemplate> template = MissionTemplateLoader.current().get(templateId);
         if (template.isEmpty()) throw fail("vpmissions.command.unknown_template", templateId);
+        if (ServerMissions.state(target).active().size() >= MAX_GIVEN_ACTIVE) {
+            throw fail("vpmissions.command.too_many_active", MAX_GIVEN_ACTIVE);
+        }
         MissionOffer offer = MissionGenerator.rollOffer(template.get(), UUID.randomUUID(), new Random());
         ServerLevel level = target.level();
         Issuer issuer = IssuerResolver.board(level, target.blockPosition());
