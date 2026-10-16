@@ -10,7 +10,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="vpmissions"
-version="1.0.0"
+version="${mod_version}"
 displayName="Vanilla Plus Missions"
 #updateJSONURL="https://example.com/updates.json" #optional
 #displayURL="https://example.com/" #optional
