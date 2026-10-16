@@ -10,6 +10,7 @@ import com.josebieco.vpmissions.core.model.ObjectiveSpec;
 import com.josebieco.vpmissions.core.model.RewardSpec;
 import com.josebieco.vpmissions.core.model.Tier;
 import com.josebieco.vpmissions.mc.config.VpmClientConfig;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -139,7 +140,7 @@ public final class HudEditScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
-        if (event.button() != 0) return false;
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false; // 26.3: left = 1, not GLFW's 0
         Rect r = panelRect(panel());
         if (!contains(r, event.x(), event.y())) return false;
         dragging = true;
@@ -160,7 +161,7 @@ public final class HudEditScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (!dragging || event.button() != 0) return super.mouseReleased(event);
+        if (!dragging || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseReleased(event);
         MissionHudOverlay.Panel p = panel();
         Rect r = HudLayout.place(HudAnchor.TOP_LEFT, dragX, dragY, p.w(), p.h(), width, height);
         dragging = false;
