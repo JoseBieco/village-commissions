@@ -114,10 +114,10 @@ As missões ativas aparecem na tela no mesmo estilo da barra lateral do scoreboa
   <img src="docs/images/hud.png" alt="HUD de missões" width="80%">
 </p>
 
-<p align="center">
-  <!-- PLACEHOLDER: GIF curto arrastando o HUD no editor de HUD -->
+<!-- <p align="center">
+ PLACEHOLDER: GIF curto arrastando o HUD no editor de HUD
   <img src="docs/images/hud-editor.gif" alt="Editor de HUD" width="70%">
-</p>
+</p> -->
 
 ### Diário de Missões
 Aperte **J** para abrir o diário. Ele tem abas no estilo da tela de Progressos:

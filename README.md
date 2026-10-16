@@ -114,10 +114,10 @@ Your active commissions are listed on screen in the same style as the vanilla sc
   <img src="docs/images/hud.png" alt="Commission HUD" width="80%">
 </p>
 
-<p align="center">
-  <!-- PLACEHOLDER: short GIF dragging the HUD around in the HUD editor -->
+<!-- <p align="center">
+ PLACEHOLDER: short GIF dragging the HUD around in the HUD editor
   <img src="docs/images/hud-editor.gif" alt="HUD editor" width="70%">
-</p>
+</p> -->
 
 ### Commission Journal
 Press **J** to open your journal. It has tabs styled like the Advancements screen:
