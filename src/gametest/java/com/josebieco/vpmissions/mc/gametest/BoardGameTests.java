@@ -44,6 +44,7 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -269,6 +270,18 @@ final class BoardGameTests {
         h.assertTrue(wall.canSurvive(h.getLevel(), h.absolutePos(REL)), "wall board survives with support");
         h.setBlock(REL, wall);
         h.setBlock(support, Blocks.AIR);
+        h.succeedWhen(() -> h.assertBlockNotPresent(VpmBlocks.MISSION_BOARD.get(), REL));
+    }
+
+    /** The board is two blocks tall: removing the top half takes the bottom half (and its block entity) with it. */
+    static void boardHalvesBreakTogether(GameTestHelper h) {
+        h.setBlock(REL.below(), Blocks.STONE);
+        BlockState lower = VpmBlocks.MISSION_BOARD.get().defaultBlockState();
+        h.setBlock(REL, lower);
+        h.setBlock(REL.above(), lower.setValue(MissionBoardBlock.HALF, DoubleBlockHalf.UPPER));
+        h.assertTrue(h.getLevel().getBlockEntity(h.absolutePos(REL)) instanceof MissionBoardBlockEntity, "lower half owns the block entity");
+        h.assertTrue(h.getLevel().getBlockEntity(h.absolutePos(REL.above())) == null, "upper half has no block entity");
+        h.getLevel().destroyBlock(h.absolutePos(REL.above()), false);
         h.succeedWhen(() -> h.assertBlockNotPresent(VpmBlocks.MISSION_BOARD.get(), REL));
     }
 

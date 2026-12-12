@@ -1,0 +1,32 @@
+name: Build and GameTests
+
+# Every MC version lives on its own branch (master = newest, mc/<version> = maintenance),
+# so this runs each version's own unit tests and GameTests.
+on:
+  push:
+    branches: [master, 'mc/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build, unit tests and GameTests
+        run: ./gradlew build runGameTestServer

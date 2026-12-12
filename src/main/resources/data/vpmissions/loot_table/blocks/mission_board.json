@@ -8,7 +8,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "vpmissions:mission_board"
+          "name": "vpmissions:mission_board",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "vpmissions:mission_board",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ]
         }
       ],
       "rolls": 1

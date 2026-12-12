@@ -237,6 +237,8 @@ cd village-commissions
 ./gradlew runGameTestServer   # in-game tests
 ```
 
+Target Minecraft/Forge versions live in `gradle.properties`. Porting to a new Minecraft version: see [docs/porting.md](docs/porting.md).
+
 ## Translations
 
 Available in English and Portuguese (Brazil). Translations are welcome: copy `src/main/resources/assets/villagecommissions/lang/en_us.json` and open a pull request.

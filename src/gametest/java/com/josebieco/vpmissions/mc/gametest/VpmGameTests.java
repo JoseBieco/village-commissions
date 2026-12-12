@@ -77,6 +77,8 @@ public final class VpmGameTests {
             TEST_FUNCTIONS.register("boss_filter_applies_to_generation", () -> BoardGameTests::bossFilterAppliesToGeneration);
     public static final RegistryObject<Consumer<GameTestHelper>> WALL_BOARD_NEEDS_SUPPORT =
             TEST_FUNCTIONS.register("wall_board_needs_support", () -> BoardGameTests::wallBoardNeedsSupport);
+    public static final RegistryObject<Consumer<GameTestHelper>> BOARD_HALVES_BREAK_TOGETHER =
+            TEST_FUNCTIONS.register("board_halves_break_together", () -> BoardGameTests::boardHalvesBreakTogether);
     public static final RegistryObject<Consumer<GameTestHelper>> ACCEPT_VIA_HANDLER_VALIDATES =
             TEST_FUNCTIONS.register("accept_via_handler_validates", () -> NetGameTests::acceptViaHandlerValidates);
     public static final RegistryObject<Consumer<GameTestHelper>> ACCEPT_RACE_AND_SLOTS =

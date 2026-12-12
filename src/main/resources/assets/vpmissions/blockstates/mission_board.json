@@ -1,33 +1,63 @@
 {
   "variants": {
-    "face=floor,facing=north": {
-      "model": "vpmissions:block/mission_board_floor"
+    "face=floor,facing=north,half=lower": {
+      "model": "vpmissions:block/mission_board_floor_lower"
     },
-    "face=floor,facing=east": {
-      "model": "vpmissions:block/mission_board_floor",
+    "face=floor,facing=east,half=lower": {
+      "model": "vpmissions:block/mission_board_floor_lower",
       "y": 90
     },
-    "face=floor,facing=south": {
-      "model": "vpmissions:block/mission_board_floor",
+    "face=floor,facing=south,half=lower": {
+      "model": "vpmissions:block/mission_board_floor_lower",
       "y": 180
     },
-    "face=floor,facing=west": {
-      "model": "vpmissions:block/mission_board_floor",
+    "face=floor,facing=west,half=lower": {
+      "model": "vpmissions:block/mission_board_floor_lower",
       "y": 270
     },
-    "face=wall,facing=north": {
-      "model": "vpmissions:block/mission_board"
+    "face=floor,facing=north,half=upper": {
+      "model": "vpmissions:block/mission_board_floor_upper"
     },
-    "face=wall,facing=east": {
-      "model": "vpmissions:block/mission_board",
+    "face=floor,facing=east,half=upper": {
+      "model": "vpmissions:block/mission_board_floor_upper",
       "y": 90
     },
-    "face=wall,facing=south": {
-      "model": "vpmissions:block/mission_board",
+    "face=floor,facing=south,half=upper": {
+      "model": "vpmissions:block/mission_board_floor_upper",
       "y": 180
     },
-    "face=wall,facing=west": {
-      "model": "vpmissions:block/mission_board",
+    "face=floor,facing=west,half=upper": {
+      "model": "vpmissions:block/mission_board_floor_upper",
+      "y": 270
+    },
+    "face=wall,facing=north,half=lower": {
+      "model": "vpmissions:block/mission_board_wall_lower"
+    },
+    "face=wall,facing=east,half=lower": {
+      "model": "vpmissions:block/mission_board_wall_lower",
+      "y": 90
+    },
+    "face=wall,facing=south,half=lower": {
+      "model": "vpmissions:block/mission_board_wall_lower",
+      "y": 180
+    },
+    "face=wall,facing=west,half=lower": {
+      "model": "vpmissions:block/mission_board_wall_lower",
+      "y": 270
+    },
+    "face=wall,facing=north,half=upper": {
+      "model": "vpmissions:block/mission_board_wall_upper"
+    },
+    "face=wall,facing=east,half=upper": {
+      "model": "vpmissions:block/mission_board_wall_upper",
+      "y": 90
+    },
+    "face=wall,facing=south,half=upper": {
+      "model": "vpmissions:block/mission_board_wall_upper",
+      "y": 180
+    },
+    "face=wall,facing=west,half=upper": {
+      "model": "vpmissions:block/mission_board_wall_upper",
       "y": 270
     }
   }
