@@ -30,9 +30,20 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Extract version from tag
+      # Tag format: v<mod>+mc<mc> (e.g. v1.0.2+mc26.4). The mc part must match gradle.properties,
+      # so a tag pushed from the wrong branch fails instead of shipping a mislabeled jar.
+      - name: Extract versions from tag
         id: get_version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          MOD="${TAG%%+mc*}"
+          MC="$(grep '^minecraft_version=' gradle.properties | cut -d= -f2 | tr -d '\r')"
+          if [[ "$TAG" == *+mc* && "${TAG#*+mc}" != "$MC" ]]; then
+            echo "::error::Tag targets MC ${TAG#*+mc} but gradle.properties has minecraft_version=$MC"
+            exit 1
+          fi
+          echo "VERSION=$MOD" >> "$GITHUB_OUTPUT"
+          echo "JAR=build/libs/vpmissions-$MOD+mc$MC.jar" >> "$GITHUB_OUTPUT"
 
       - name: Build with Gradle
         run: ./gradlew build "-PmodVersion=${{ steps.get_version.outputs.VERSION }}"
@@ -40,4 +51,4 @@ jobs:
       - name: Upload Release Asset
         uses: softprops/action-gh-release@v2
         with:
-          files: build/libs/vpmissions-${{ steps.get_version.outputs.VERSION }}.jar
+          files: ${{ steps.get_version.outputs.JAR }}

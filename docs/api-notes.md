@@ -4,6 +4,9 @@
 > smoke test temporário (Tarefa 0). Os tópicos marcados **[runtime ✔]** também foram executados com
 > sucesso em `./gradlew runGameTestServer`. Se precisar de uma API que não está aqui, leia os fontes
 > (ver "Onde estão os fontes") e acrescente uma seção antes de usar.
+>
+> Este arquivo vale para a versão do MC do branch em que está (ver `gradle.properties`). Ao portar,
+> atualize-o no lugar e registre as mudanças em `docs/porting.md`.
 
 ## Onde estão os fontes
 
@@ -681,4 +684,4 @@ Fontes: `net/minecraft/server/MinecraftServer.java`, `net/minecraft/server/playe
 - Use JUnit para o core puro (sem `net.minecraft`). Não foi verificado se classes do MC funcionam em JUnit (exigiriam `Bootstrap`); para lógica que toca o jogo use GameTest.
 - `./gradlew runGameTestServer` → GameTests (tópico 14).
 - `./gradlew runClient` → manual (ver `docs/manual-qa.md`).
-- Mod id/nome/grupo ficam em: `build.gradle` (`group`, `forge.enabledGameTestNamespaces`, `--mod` do run `data`), `settings.gradle` (`rootProject.name`), `src/main/resources/META-INF/mods.toml` (`modId`, `displayName`, `authors`). O MDK 66 **não** usa `gradle.properties` para isso nem expande `${...}` em recursos.
+- Mod id/nome/grupo ficam em: `build.gradle` (`group`, `forge.enabledGameTestNamespaces`, `--mod` do run `data`), `settings.gradle` (`rootProject.name`), `src/main/resources/META-INF/mods.toml` (`modId`, `displayName`, `authors`). As versões do MC/Forge e os intervalos do `mods.toml` ficam em `gradle.properties` e são expandidos no `mods.toml` pelo `processResources` (ver `docs/porting.md`).

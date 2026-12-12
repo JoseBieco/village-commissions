@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "vpmissions:block/mission_board_floor"
+    "model": "vpmissions:item/mission_board"
   }
 }
